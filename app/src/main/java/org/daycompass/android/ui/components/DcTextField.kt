@@ -139,7 +139,7 @@ private fun FieldBox(
 
 /** An error replaces the helper text and always comes with an icon. */
 @Composable
-private fun SupportingText(
+internal fun SupportingText(
     helper: String?,
     error: String?,
 ) {

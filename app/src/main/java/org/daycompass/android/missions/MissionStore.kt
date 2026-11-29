@@ -26,8 +26,30 @@ class MissionStore(
     fun save(review: Review) =
         write { dao.saveReview(review.copy(updatedAt = stamp(dao.review(review.weekStart)), dirty = true)) }
 
-    /** Sends a tombstone. As on the dashboard, only time entries are deleted, and nothing with them. */
-    fun delete(entry: TimeEntry) = save(entry.copy(deleted = true))
+    /** Adds time tracked without a timer, `[start, end)`, to a live task. */
+    fun addEntry(
+        taskId: String,
+        start: Long,
+        end: Long,
+    ) = write {
+        if (liveTask(taskId) != null) {
+            saveEntry(TimeEntry(id = newRecordId(), taskId = taskId, startTs = start, endTs = end, updatedAt = 0))
+        }
+    }
+
+    /** Corrects a stopped entry: its task, start and end. As on the dashboard, a running one is stopped first. */
+    fun correctEntry(
+        entryId: String,
+        taskId: String,
+        start: Long,
+        end: Long,
+    ) = write {
+        val entry = stoppedEntry(entryId) ?: return@write
+        if (liveTask(taskId) != null) saveEntry(entry.copy(taskId = taskId, startTs = start, endTs = end))
+    }
+
+    /** Sends a tombstone for a stopped entry. As on the dashboard, only entries are deleted, and nothing with them. */
+    fun deleteEntry(entryId: String) = write { stoppedEntry(entryId)?.let { saveEntry(it.copy(deleted = true)) } }
 
     /**
      * Starts a timer on [taskId]. One timer runs per account: one still running here ends at
@@ -129,6 +151,8 @@ class MissionStore(
     ) = write { liveTask(taskId)?.let { saveTask(it.copy(notes = notes)) } }
 
     private fun liveTask(id: String) = dao.task(id)?.takeUnless { it.deleted }
+
+    private fun stoppedEntry(id: String) = dao.timeEntry(id)?.takeIf { it.endTs != null && !it.deleted }
 
     private fun saveTask(task: Task) = dao.saveTask(task.copy(updatedAt = stamp(dao.task(task.id)), dirty = true))
 

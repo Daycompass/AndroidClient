@@ -1,11 +1,8 @@
 package org.daycompass.android.missions
 
-import android.text.format.DateFormat
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,17 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -38,10 +28,8 @@ import org.daycompass.android.ui.components.DcButtonVariant
 import org.daycompass.android.ui.theme.Dc
 import org.daycompass.android.ui.theme.DcRadius
 import org.daycompass.android.ui.theme.DcSpacing
-import org.daycompass.android.ui.theme.mission
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import java.util.Locale
 
 /** The Today tab: Today, or Focus on top of it. */
@@ -151,81 +139,20 @@ private fun Timeline(
     day: Day,
     now: Long,
 ) {
-    val colors = Dc.colors
     val tracked = formatDuration(view.trackedTodaySecs)
-    val label = stringResource(R.string.today_tracked, tracked)
-    val blockColours = view.blocks.map { colors.mission(it.colour) }
     Card {
         CardHeading(stringResource(R.string.today_timeline))
-        Canvas(Modifier.fillMaxWidth().height(TIMELINE).semantics { contentDescription = label }) {
-            val x = { ts: Long -> ((ts - day.start).toFloat() / (day.end - day.start)).coerceIn(0f, 1f) * size.width }
-            drawRoundRect(colors.surfaceSunken, cornerRadius = CornerRadius(TIMELINE_CORNER.toPx()))
-            for (quarter in 1 until QUARTERS) {
-                val tickX = size.width * quarter / QUARTERS
-                drawLine(colors.border, Offset(tickX, 0f), Offset(tickX, size.height), TICK.toPx())
-            }
-            view.blocks.forEachIndexed { i, block ->
-                drawRect(blockColours[i], Offset(x(block.from), 0f), Size(x(block.until) - x(block.from), size.height))
-            }
-            if (now in day.start until day.end) {
-                drawLine(colors.text, Offset(x(now), 0f), Offset(x(now), size.height), TICK.toPx())
-            }
-        }
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
-        ) {
-            listOf("00", "06", "12", "18", "24").forEach {
-                Text(it, style = Dc.type.caption, color = Dc.colors.textMuted)
-            }
-        }
+        DayTimeline(view.blocks, day.start, day.end, now, stringResource(R.string.today_tracked, tracked))
+        HourLabels()
         Text(
             text = stringResource(R.string.today_zone, tracked, ZoneId.systemDefault().id),
             style = Dc.type.caption,
-            color = colors.textMuted,
+            color = Dc.colors.textMuted,
         )
         view.blocks.forEach { EntryRow(it, now) }
     }
 }
 
-/** `Exercise 4`, `09:00 to 09:45 · 45m`. */
-@Composable
-private fun EntryRow(
-    block: Block,
-    now: Long,
-) {
-    val context = LocalContext.current
-    val clock = DateFormat.getTimeFormat(context)
-    val entry = block.entry
-    val ends =
-        entry.endTs?.let { clock.format(Date(it * MILLIS_PER_SECOND)) } ?: stringResource(R.string.today_entry_now)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Swatch(Dc.colors.mission(block.colour))
-        Column {
-            Text(entry.title, style = Dc.type.body, color = Dc.colors.text)
-            Text(
-                text =
-                    stringResource(
-                        R.string.today_entry_span,
-                        clock.format(Date(entry.startTs * MILLIS_PER_SECOND)),
-                        ends,
-                        formatDuration((entry.endTs ?: now) - entry.startTs),
-                    ),
-                style = Dc.type.caption,
-                color = Dc.colors.textMuted,
-            )
-        }
-    }
-}
-
 /** `Thursday, 5 November`, in English like every text of the app. */
 private val DAY_HEADING = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)
-private const val MILLIS_PER_SECOND = 1_000L
-private const val QUARTERS = 4
 private val BAR = 8.dp
-private val TIMELINE = 40.dp
-private val TIMELINE_CORNER = 8.dp
-private val TICK = 2.dp

@@ -27,8 +27,6 @@ import org.daycompass.android.ui.components.DcButtonVariant
 import org.daycompass.android.ui.theme.Dc
 import org.daycompass.android.ui.theme.DcSpacing
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** The Plan tab: the backlog, then one week from Monday to Sunday, one card each. */
 @Composable
@@ -47,14 +45,7 @@ fun PlanTab(vm: PlanViewModel = viewModel()) {
             )
             Text(text = weekHeading(data.monday), style = Dc.type.body, color = Dc.colors.textMuted)
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconAction(R.drawable.ic_left, stringResource(R.string.plan_previous_week)) { vm.shift(-1) }
-            DcButton(stringResource(R.string.plan_this_week), onClick = vm::thisWeek, variant = DcButtonVariant.Neutral)
-            IconAction(R.drawable.ic_right, stringResource(R.string.plan_next_week)) { vm.shift(1) }
-        }
+        WeekNav(onShift = vm::shift, onThisWeek = vm::thisWeek)
         DcButton(
             text = stringResource(if (vm.hideDone) R.string.plan_show_done else R.string.plan_hide_done),
             onClick = { vm.hideDone = !vm.hideDone },
@@ -153,8 +144,3 @@ private fun MoveMenu(
         }
     }
 }
-
-// In English like every text of the app.
-private val DAY_NAME = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
-private val SHORT_DATE = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
-private val MENU_DAY = DateTimeFormatter.ofPattern("EEEE d MMM", Locale.ENGLISH)

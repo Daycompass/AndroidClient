@@ -8,7 +8,7 @@ import java.util.Locale
 // What the Plan screen shows, worked out the way the dashboard's `/missions/plan` does
 // (backend `routes/pages/plan.rs`). Pure, like Today.
 
-private const val DAYS_PER_WEEK = 7L
+internal const val DAYS_PER_WEEK = 7L
 
 /** The backlog and one ISO week, read in one go. */
 data class PlanData(

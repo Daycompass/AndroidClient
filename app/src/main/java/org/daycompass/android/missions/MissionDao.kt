@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * The local missions copy. Tombstones (`deleted`) stay as rows, so their `updated_at` keeps
@@ -127,6 +128,13 @@ interface MissionDao {
     @Transaction
     fun plan(monday: LocalDate) =
         PlanData(monday, liveMissions(), planned(monday.toString(), monday.plusWeeks(1).toString()))
+
+    /** What Log shows: the week from [monday], its days those of [zone], and the tasks time can go on, read as one. */
+    @Transaction
+    fun log(
+        monday: LocalDate,
+        zone: ZoneId,
+    ) = LogData(plan(monday), trackedEntries(monday.startIn(zone), monday.plusWeeks(1).startIn(zone)), zone)
 
     /** Runs [block] as one transaction, for edits that read before they write. */
     @Transaction

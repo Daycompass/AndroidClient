@@ -97,7 +97,9 @@ data class Block(
     val from: Long,
     val until: Long,
     val colour: Int?,
-)
+) {
+    val secs: Long get() = (until - from).coerceAtLeast(0)
+}
 
 data class TodayView(
     /** Non-archived missions, by title: the filter and the quick entry offer these. */
@@ -141,17 +143,7 @@ fun TodayData.view(
     val (otherOpen, otherDone) = other.partition { it.task.doneAt == null }
     // Entries of tasks under no mission, or under a deleted one, count for no mission.
     val missionEntries = weekEntries.filter { it.missionId in byId }
-    val blocks =
-        weekEntries
-            .filter { it.startTs < day.end && (it.endTs ?: now) > day.start }
-            .map {
-                Block(
-                    it,
-                    maxOf(it.startTs, day.start),
-                    minOf(it.endTs ?: now, day.end),
-                    byId[it.missionId]?.colour,
-                )
-            }
+    val blocks = blocksOf(weekEntries, day.start, day.end, now, byId)
     return TodayView(
         active = active,
         filter = shownFilter,
@@ -163,10 +155,21 @@ fun TodayData.view(
         weekSecs = missionEntries.sumOf { within(it, day.weekStart, day.weekEnd, now) },
         weekGoalSecs = active.sumOf { it.weeklyGoalSecs },
         blocks = blocks,
-        trackedTodaySecs = blocks.sumOf { (it.until - it.from).coerceAtLeast(0) },
+        trackedTodaySecs = blocks.sumOf { it.secs },
         leftOver = leftOver,
     )
 }
+
+/** The stretches of [entries] within `[start, end)`, a running one up to [now]. */
+internal fun blocksOf(
+    entries: List<TrackedEntry>,
+    start: Long,
+    end: Long,
+    now: Long,
+    missions: Map<String, Mission>,
+) = entries
+    .filter { it.startTs < end && (it.endTs ?: now) > start }
+    .map { Block(it, maxOf(it.startTs, start), minOf(it.endTs ?: now, end), missions[it.missionId]?.colour) }
 
 /** Gives each card the moves one place up and one place down, within its own list. */
 internal fun withMoves(cards: List<TaskCard>): List<TaskCard> {
@@ -208,7 +211,7 @@ fun TodayView.focus(): FocusView {
     return FocusView(current, (open.size - 1).coerceAtLeast(0), !empty, todaySecs)
 }
 
-private const val SECONDS_PER_MINUTE = 60L
+internal const val SECONDS_PER_MINUTE = 60L
 private const val MINUTES_PER_HOUR = 60L
 private const val SECONDS_PER_HOUR = SECONDS_PER_MINUTE * MINUTES_PER_HOUR
 
