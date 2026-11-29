@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import org.daycompass.android.missions.TodayTab
 import org.daycompass.android.pairing.ScreenColumn
 import org.daycompass.android.ui.components.DcNavBar
 import org.daycompass.android.ui.components.DcNavItem
@@ -49,6 +50,7 @@ fun MainTabs(device: @Composable () -> Unit) {
         // Screens pad for the system bars themselves; this hands them only what the bar leaves over.
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
             when (tab) {
+                MainTab.Today -> TodayTab()
                 MainTab.Device -> device()
                 else -> NotBuiltYet(stringResource(tab.label))
             }
@@ -56,7 +58,7 @@ fun MainTabs(device: @Composable () -> Unit) {
     }
 }
 
-// shortcut: placeholder until the Missions screens land (#27 to #30), remove then.
+// shortcut: placeholder until the Missions screens land (#28 to #30), remove then.
 @Composable
 private fun NotBuiltYet(title: String) {
     ScreenColumn {

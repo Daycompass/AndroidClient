@@ -63,11 +63,54 @@ interface MissionDao {
     @Query("SELECT * FROM time_entry WHERE endTs IS NULL AND deleted = 0")
     fun runningTimeEntries(): List<TimeEntry>
 
+    /** Archived ones included: tasks may still name them. */
+    @Query("SELECT * FROM mission WHERE deleted = 0")
+    fun liveMissions(): List<Mission>
+
+    /** In their order: by position, bytewise, ties (two devices offline) by id. */
+    @Query("SELECT * FROM task WHERE day = :day AND deleted = 0 ORDER BY position, id")
+    fun tasksOfDay(day: String): List<Task>
+
+    /** Open tasks still planned for a day before [day], oldest day first, each day in its order. */
+    @Query("SELECT * FROM task WHERE day < :day AND doneAt IS NULL AND deleted = 0 ORDER BY day, position, id")
+    fun openTasksBefore(day: String): List<Task>
+
+    /** Every live entry of the live tasks planned for [day], whenever it was tracked. */
+    @Query(
+        "SELECT e.* FROM time_entry e JOIN task t ON t.id = e.taskId " +
+            "WHERE e.deleted = 0 AND t.deleted = 0 AND t.day = :day",
+    )
+    fun entriesOfDay(day: String): List<TimeEntry>
+
+    /** Live entries of live tasks that overlap `[start, end)`, oldest first. A running one always does. */
+    @Query(
+        "SELECT e.id, e.taskId, e.startTs, e.endTs, t.title, t.missionId FROM time_entry e " +
+            "JOIN task t ON t.id = e.taskId AND t.deleted = 0 " +
+            "WHERE e.deleted = 0 AND e.startTs < :end AND (e.endTs IS NULL OR e.endTs > :start) " +
+            "ORDER BY e.startTs",
+    )
+    fun trackedEntries(
+        start: Long,
+        end: Long,
+    ): List<TrackedEntry>
+
     @Query("SELECT cursor FROM missions_sync WHERE id = ${MissionsSyncState.SINGLE_ROW}")
     fun cursor(): Long?
 
     @Upsert
     fun saveSyncState(state: MissionsSyncState)
+
+    /** What Today and Focus show of [day], read as one so the lists, hours and timeline agree. */
+    @Transaction
+    fun today(day: Day) =
+        TodayData(
+            day = day,
+            missions = liveMissions(),
+            tasks = tasksOfDay(day.key),
+            dayEntries = entriesOfDay(day.key),
+            weekEntries = trackedEntries(day.weekStart, day.weekEnd),
+            leftOver = openTasksBefore(day.key).size,
+        )
 
     /** Runs [block] as one transaction, for edits that read before they write. */
     @Transaction

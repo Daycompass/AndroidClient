@@ -34,6 +34,12 @@ class AppLabelTest {
     }
 
     @Test
+    fun notesKeepTheirNewlinesButNoOtherControlCharacter() {
+        assertEquals("one\ntwo", sanitizeText("one\r\n\ttwo", maxLength = 4000, keepNewlines = true))
+        assertEquals("onetwo", sanitizeText("one\ntwo", maxLength = 200))
+    }
+
+    @Test
     fun resolverCachesEvenAnUnresolvableLookup() {
         var calls = 0
         val resolver =

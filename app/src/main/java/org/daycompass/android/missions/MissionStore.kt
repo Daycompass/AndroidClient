@@ -9,16 +9,17 @@ import org.daycompass.android.sync.Sync
  * and asks for a sync soon; nothing here talks to the network. Blocks; call it off the main
  * thread.
  */
+@Suppress("TooManyFunctions")
 class MissionStore(
     private val dao: MissionDao,
     /** Unix seconds of the device clock, corrected by the server's (`GET /api/v1/device/me`). */
-    private val clock: () -> Long,
+    val clock: () -> Long,
     private val onChange: () -> Unit,
 ) {
     fun save(mission: Mission) =
         write { dao.saveMission(mission.copy(updatedAt = stamp(dao.mission(mission.id)), dirty = true)) }
 
-    fun save(task: Task) = write { dao.saveTask(task.copy(updatedAt = stamp(dao.task(task.id)), dirty = true)) }
+    fun save(task: Task) = write { saveTask(task) }
 
     fun save(entry: TimeEntry) = write { saveEntry(entry) }
 
@@ -51,6 +52,85 @@ class MissionStore(
                 ?.takeIf { it.endTs == null && !it.deleted }
                 ?.let { saveEntry(it.copy(endTs = endAt(clock(), it))) }
         }
+
+    // shortcut: an edit that finds no key between its neighbours (`keyBetween` returns null:
+    // two devices picked the same key offline, or 64 characters ran out) does nothing, where the
+    // dashboard says "no room". Tell the person if that ever happens in practice.
+
+    /** Adds a task to [day], after all of its tasks. [missionId] `null` is "Other". */
+    fun addTask(
+        day: String,
+        title: String,
+        missionId: String?,
+    ) = write {
+        val position = keyBetween(dao.tasksOfDay(day).lastOrNull()?.position, null) ?: return@write
+        saveTask(
+            Task(
+                id = newRecordId(),
+                missionId = missionId,
+                title = title,
+                day = day,
+                position = position,
+                updatedAt = 0,
+            ),
+        )
+    }
+
+    /** Marks a task done, stopping its timer if it runs, or open again. */
+    fun setDone(
+        taskId: String,
+        done: Boolean,
+    ) = write {
+        val task = liveTask(taskId) ?: return@write
+        val now = clock()
+        saveTask(task.copy(doneAt = if (done) task.doneAt ?: now else null))
+        val running = if (done) dao.runningTimeEntries().filter { it.taskId == taskId } else emptyList()
+        running.forEach { saveEntry(it.copy(endTs = endAt(now, it))) }
+    }
+
+    /** Puts a task between two others of its day (`null`: at that end). */
+    fun moveTask(
+        taskId: String,
+        move: Move,
+    ) = write {
+        val task = liveTask(taskId) ?: return@write
+        val after = move.after?.let { liveTask(it) ?: return@write }
+        val before = move.before?.let { liveTask(it) ?: return@write }
+        val position = keyBetween(after?.position, before?.position) ?: return@write
+        saveTask(task.copy(position = position))
+    }
+
+    /** Plans a task for [day], after all of that day's other tasks. */
+    fun moveToEndOf(
+        taskId: String,
+        day: String,
+    ) = write {
+        val task = liveTask(taskId) ?: return@write
+        val last = dao.tasksOfDay(day).lastOrNull { it.id != taskId }
+        val position = keyBetween(last?.position, null) ?: return@write
+        saveTask(task.copy(day = day, position = position))
+    }
+
+    /** Moves the open tasks of every day before [day] to its end, oldest day first, in their order. */
+    fun carryOver(day: String) =
+        write {
+            var last = dao.tasksOfDay(day).lastOrNull()?.position
+            for (task in dao.openTasksBefore(day)) {
+                val position = keyBetween(last, null) ?: return@write
+                last = position
+                saveTask(task.copy(day = day, position = position))
+            }
+        }
+
+    /** Sets a task's notes; `null` clears them. */
+    fun setNotes(
+        taskId: String,
+        notes: String?,
+    ) = write { liveTask(taskId)?.let { saveTask(it.copy(notes = notes)) } }
+
+    private fun liveTask(id: String) = dao.task(id)?.takeUnless { it.deleted }
+
+    private fun saveTask(task: Task) = dao.saveTask(task.copy(updatedAt = stamp(dao.task(task.id)), dirty = true))
 
     private fun saveEntry(entry: TimeEntry) =
         dao.saveTimeEntry(entry.copy(updatedAt = stamp(dao.timeEntry(entry.id)), dirty = true))

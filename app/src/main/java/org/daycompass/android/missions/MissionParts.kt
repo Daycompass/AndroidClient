@@ -1,0 +1,144 @@
+package org.daycompass.android.missions
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import org.daycompass.android.R
+import org.daycompass.android.ui.theme.Dc
+import org.daycompass.android.ui.theme.DcRadius
+import org.daycompass.android.ui.theme.DcSize
+import org.daycompass.android.ui.theme.DcSpacing
+import org.daycompass.android.ui.theme.mission
+
+// Pieces the Missions screens share.
+
+/** A task: its mission's stripe, title, tracked time and what can be done with it. */
+@Composable
+internal fun TaskRow(
+    card: TaskCard,
+    vm: TodayViewModel,
+) {
+    val colors = Dc.colors
+    val task = card.task
+    val done = task.doneAt != null
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .clip(DcRadius.lg)
+                .background(colors.surfaceSunken),
+    ) {
+        Box(Modifier.width(STRIPE).fillMaxHeight().background(colors.mission(card.mission?.colour)))
+        Column(
+            verticalArrangement = Arrangement.spacedBy(DcSpacing.space1),
+            modifier = Modifier.weight(1f).padding(start = DcSpacing.space3, top = DcSpacing.space3),
+        ) {
+            Text(
+                text = task.title,
+                style = Dc.type.body.copy(textDecoration = if (done) TextDecoration.LineThrough else null),
+                color = if (done) colors.textMuted else colors.text,
+            )
+            val tracked = if (card.running != null) formatClock(card.trackedSecs) else formatDuration(card.trackedSecs)
+            Text(
+                text = listOfNotNull(card.mission?.title, tracked).joinToString(" · "),
+                style = Dc.type.caption.copy(fontFeatureSettings = "tnum"),
+                color = colors.textMuted,
+            )
+            Row {
+                if (done) {
+                    IconAction(R.drawable.ic_undo, stringResource(R.string.today_mark_open, task.title)) {
+                        vm.setDone(task.id, false)
+                    }
+                } else {
+                    OpenTaskActions(card, vm)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpenTaskActions(
+    card: TaskCard,
+    vm: TodayViewModel,
+) {
+    val task = card.task
+    val running = card.running
+    if (running != null) {
+        IconAction(R.drawable.ic_pause, stringResource(R.string.today_pause, task.title)) { vm.stop(running.id) }
+    } else {
+        IconAction(R.drawable.ic_play, stringResource(R.string.today_start, task.title)) { vm.start(task.id) }
+    }
+    card.up?.let { move ->
+        IconAction(R.drawable.ic_up, stringResource(R.string.today_move_up, task.title)) { vm.move(task.id, move) }
+    }
+    card.down?.let { move ->
+        IconAction(R.drawable.ic_down, stringResource(R.string.today_move_down, task.title)) { vm.move(task.id, move) }
+    }
+    IconAction(R.drawable.ic_right, stringResource(R.string.today_move_tomorrow, task.title)) { vm.tomorrow(task.id) }
+    IconAction(R.drawable.ic_check, stringResource(R.string.today_mark_done, task.title)) { vm.setDone(task.id, true) }
+}
+
+@Composable
+private fun IconAction(
+    @DrawableRes icon: Int,
+    description: String,
+    onClick: () -> Unit,
+) {
+    IconButton(onClick = onClick) {
+        Icon(painterResource(icon), contentDescription = description, tint = Dc.colors.text)
+    }
+}
+
+@Composable
+internal fun Card(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(DcSpacing.space3),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(Dc.colors.surface, DcRadius.xl)
+                .border(DcSize.controlBorder, Dc.colors.border, DcRadius.xl)
+                .padding(DcSpacing.space4),
+        content = content,
+    )
+}
+
+@Composable
+internal fun CardHeading(text: String) {
+    Text(text, style = Dc.type.heading3, color = Dc.colors.text, modifier = Modifier.semantics { heading() })
+}
+
+@Composable
+internal fun Swatch(colour: Color) {
+    Box(Modifier.size(SWATCH).background(colour, DcRadius.pill))
+}
+
+private val STRIPE = 4.dp
+private val SWATCH = 12.dp

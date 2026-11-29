@@ -6,15 +6,27 @@ import android.content.pm.PackageManager
 const val MAX_LABEL_LENGTH = 128
 
 /** Mirrors the server's label policy: no control/bidi-override characters, at most 128 code points. */
-fun sanitizeLabel(raw: String): String? {
-    val name = StringBuilder()
-    raw.codePoints().filter { !isForbiddenInLabel(it) }.limit(MAX_LABEL_LENGTH.toLong()).forEach {
-        name.appendCodePoint(it)
-    }
-    return name.toString().trim().ifEmpty { null }
+fun sanitizeLabel(raw: String): String? = sanitizeText(raw, MAX_LABEL_LENGTH)
+
+/**
+ * The server's rule for every string: no control characters (but a newline where
+ * [keepNewlines]) or bidi overrides, at most [maxLength] code points. Trimmed; `null` when blank.
+ */
+fun sanitizeText(
+    raw: String,
+    maxLength: Int,
+    keepNewlines: Boolean = false,
+): String? {
+    val text = StringBuilder()
+    raw
+        .codePoints()
+        .filter { !isForbidden(it) || (keepNewlines && it == '\n'.code) }
+        .limit(maxLength.toLong())
+        .forEach { text.appendCodePoint(it) }
+    return text.toString().trim().ifEmpty { null }
 }
 
-private fun isForbiddenInLabel(codePoint: Int): Boolean =
+private fun isForbidden(codePoint: Int): Boolean =
     Character.isISOControl(codePoint) ||
         codePoint in BIDI_EMBEDDING_FIRST..BIDI_EMBEDDING_LAST ||
         codePoint in BIDI_ISOLATE_FIRST..BIDI_ISOLATE_LAST

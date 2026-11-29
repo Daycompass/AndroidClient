@@ -42,6 +42,30 @@ class FakeMissionDao : MissionDao {
 
     override fun runningTimeEntries() = timeEntries.values.filter { it.endTs == null && !it.deleted }
 
+    override fun liveMissions() = missions.values.filterNot { it.deleted }
+
+    private val order = compareBy<Task>({ it.day }, { it.position }, { it.id })
+
+    override fun tasksOfDay(day: String) = tasks.values.filter { it.day == day && !it.deleted }.sortedWith(order)
+
+    override fun openTasksBefore(day: String) =
+        tasks.values
+            .filter { it.day != null && it.day < day && it.doneAt == null && !it.deleted }
+            .sortedWith(order)
+
+    override fun entriesOfDay(day: String) =
+        timeEntries.values.filter { !it.deleted && tasks[it.taskId]?.let { t -> !t.deleted && t.day == day } == true }
+
+    override fun trackedEntries(
+        start: Long,
+        end: Long,
+    ) = timeEntries.values
+        .filter { !it.deleted && it.startTs < end && (it.endTs == null || it.endTs > start) }
+        .mapNotNull { e ->
+            val task = tasks[e.taskId]?.takeUnless { it.deleted }
+            task?.let { TrackedEntry(e.id, e.taskId, e.startTs, e.endTs, it.title, it.missionId) }
+        }.sortedBy { it.startTs }
+
     override fun cursor() = syncCursor
 
     override fun saveSyncState(state: MissionsSyncState) {

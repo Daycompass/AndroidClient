@@ -44,8 +44,13 @@ data class DcColors(
     val dataStudy: Color,
     val dataDistraction: Color,
     val dataNeutral: Color,
+    /** Mission colours, palette slots 0-7: the dashboard's `--cat-0` to `--cat-7`. */
+    val missions: List<Color>,
     val isDark: Boolean,
 )
+
+/** A mission's palette slot as a colour; [DcColors.dataNeutral] for none ("Other") or an unknown slot. */
+fun DcColors.mission(slot: Int?): Color = slot?.let(missions::getOrNull) ?: dataNeutral
 
 // The hover tokens are left out: there is no pointer hover on a phone.
 
@@ -83,6 +88,17 @@ val LightDcColors =
         dataStudy = Color(0xFFFFC21A),
         dataDistraction = Color(0xFFC2255C),
         dataNeutral = Color(0xFFB8B0C4),
+        missions =
+            listOf(
+                Color(0xFFB87800),
+                Color(0xFFC2255C),
+                Color(0xFF2B8A3E),
+                Color(0xFF1C7ED6),
+                Color(0xFF7048E8),
+                Color(0xFFE8590C),
+                Color(0xFF099268),
+                Color(0xFFA0522D),
+            ),
         isDark = false,
     )
 
@@ -120,5 +136,16 @@ val DarkDcColors =
         dataStudy = Color(0xFFFFC93D),
         dataDistraction = Color(0xFFD6336C),
         dataNeutral = Color(0xFF4A4458),
+        missions =
+            listOf(
+                Color(0xFFFFC93D),
+                Color(0xFFD6336C),
+                Color(0xFF51CF66),
+                Color(0xFF4DABF7),
+                Color(0xFF9775FA),
+                Color(0xFFFF922B),
+                Color(0xFF38D9A9),
+                Color(0xFFC98B5E),
+            ),
         isDark = true,
     )

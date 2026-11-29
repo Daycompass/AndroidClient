@@ -40,7 +40,7 @@ import org.daycompass.android.ui.theme.DcSize
 import org.daycompass.android.ui.theme.DcSpacing
 
 /**
- * Single-line input with a label that is always visible above the field, optional helper
+ * Input with a label that is always visible above the field, optional helper
  * text and an error state. An error shows an icon and its message, never color alone, and is
  * exposed to accessibility services. Label, helper and error live inside the text field's
  * decoration, so screen readers announce them together with the field.
@@ -57,6 +57,8 @@ fun DcTextField(
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    /** More than 1 makes a multi-line field of at least that many lines. */
+    minLines: Int = 1,
 ) {
     val colors = Dc.colors
     val type = Dc.type
@@ -70,7 +72,8 @@ fun DcTextField(
                 .fillMaxWidth()
                 .semantics { if (error != null) error(error) },
         enabled = enabled,
-        singleLine = true,
+        singleLine = minLines == 1,
+        minLines = minLines,
         textStyle = type.body.copy(color = if (enabled) colors.text else colors.disabledText),
         cursorBrush = SolidColor(colors.focus),
         keyboardOptions = keyboardOptions,

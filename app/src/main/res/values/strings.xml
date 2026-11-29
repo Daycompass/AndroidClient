@@ -84,6 +84,56 @@
     <string name="tab_device">Device</string>
     <string name="tab_not_built">This part of Missions isn\'t in the app yet. Use your Daycompass dashboard for now.</string>
 
+    <string name="today_title">Today</string>
+    <string name="today_open_focus">Focus</string>
+    <plurals name="today_left_over">
+        <item quantity="one">%d task left from earlier days</item>
+        <item quantity="other">%d tasks left from earlier days</item>
+    </plurals>
+    <string name="today_carry_over">Move to today</string>
+    <string name="today_filter_all">All</string>
+    <string name="today_tasks">Today\'s tasks</string>
+    <string name="today_new_task">New task</string>
+    <string name="today_new_task_placeholder">Add a task…</string>
+    <string name="today_new_task_blank">Enter a title for the task.</string>
+    <string name="today_mission">Mission: %1$s</string>
+    <string name="today_no_mission">Other</string>
+    <string name="today_add">Add</string>
+    <string name="today_nothing_planned">Nothing planned for today yet.</string>
+    <string name="today_other">OTHER</string>
+    <string name="today_start">Start %1$s</string>
+    <string name="today_pause">Pause %1$s</string>
+    <string name="today_move_up">Move %1$s up</string>
+    <string name="today_move_down">Move %1$s down</string>
+    <string name="today_move_tomorrow">Move %1$s to tomorrow</string>
+    <string name="today_mark_done">Mark %1$s done</string>
+    <string name="today_mark_open">Mark %1$s not done</string>
+    <string name="today_hours_today">Mission hours today</string>
+    <string name="today_hours_week">This week</string>
+    <string name="today_hours_of_goal">%1$s of %2$s</string>
+    <string name="today_timeline">Timeline</string>
+    <string name="today_tracked">Tracked today: %1$s</string>
+    <string name="today_zone">Tracked today: %1$s. Days are counted in %2$s, this phone\'s time zone.</string>
+    <string name="today_entry_span">%1$s to %2$s · %3$s</string>
+    <string name="today_entry_now">now</string>
+
+    <string name="focus_title">Focus</string>
+    <string name="focus_start">Start</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_complete">Complete</string>
+    <string name="focus_tomorrow">Tomorrow</string>
+    <string name="focus_notes">Notes</string>
+    <string name="focus_save_notes">Save notes</string>
+    <plurals name="focus_more">
+        <item quantity="one">%d more today</item>
+        <item quantity="other">%d more today</item>
+    </plurals>
+    <string name="focus_day_done">Day done</string>
+    <string name="focus_day_done_body">%1$s on missions today.</string>
+    <string name="focus_add_task">Add a task</string>
+    <string name="focus_back">Back to Today</string>
+
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>
     <string name="buffer_empty">Nothing buffered right now.</string>

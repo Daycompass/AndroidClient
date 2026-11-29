@@ -6,8 +6,8 @@ self-hosted, open-source screen time backend for students.
 **Status: first complete flow, not yet tested on a real device.** Pairing,
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
-Missions are in progress: the local copy, its sync and the bottom bar exist,
-the Missions screens do not yet.
+Missions are in progress: the local copy, its sync, the bottom bar and the
+Today and Focus screens exist; Plan, Log and the Missions tab do not yet.
 
 ## What it does
 
@@ -35,13 +35,22 @@ the Missions screens do not yet.
    from the server.
 6. **Missions** (in progress): after pairing, a bottom bar switches between
    Today, Plan, Log, Missions and Device. Device holds the connected screen;
-   the other four tabs are placeholders for now. The app keeps a copy of your
+   Plan, Log and Missions are placeholders for now. The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
    an edit here. When two devices edit the same thing, the later edit wins,
    as on the dashboard. Screen time statistics stay on the dashboard: the
    server only shows them to a logged-in browser, never to a device.
+7. **Today**, as on the dashboard: the day's tasks, added with one line (a
+   title and a mission, or "Other" for none). Mark a task done, start and
+   stop its timer, move it to tomorrow or up and down the list, take over
+   the open tasks of earlier days, and filter by mission. Below: a timeline
+   of the time tracked today, and the mission hours of today and of this
+   week against the weekly goal. **Focus** shows only the task to work on
+   now (the one whose timer runs, else the first open one), with its notes;
+   once it is done the next one follows. All of it works offline and syncs
+   like every other edit.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -69,6 +78,9 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
   the account's time zone, which a device cannot read; if the two differ,
   a task planned close to midnight can land on a different day than on the
   dashboard.
+- Today has no screen time row under the timeline and no distraction per
+  entry: a device cannot read screen time statistics from the server. It
+  also shows no review-day reminder until the weekly review is in the app.
 
 ## Principles
 
