@@ -163,7 +163,7 @@ private fun Goals(view: ReviewView) {
 
 /** A name and a value, over a bar filled to [fraction] if there is one. */
 @Composable
-private fun BarRow(
+internal fun BarRow(
     name: String,
     value: String,
     fraction: Float?,

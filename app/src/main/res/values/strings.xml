@@ -259,6 +259,25 @@
     <string name="review_shown">Shown</string>
     <string name="review_back">Back to missions</string>
 
+    <string name="screen_time_show">Screen time</string>
+    <string name="screen_time_title">Screen time</string>
+    <string name="screen_time_subtitle">Every device of your account, as on the dashboard.</string>
+    <string name="screen_time_loading">Reading your screen time from your server…</string>
+    <string name="screen_time_previous_day">Previous day</string>
+    <string name="screen_time_next_day">Next day</string>
+    <string name="screen_time_today">Today</string>
+    <string name="screen_time_week_total">Week total, Monday to Sunday: %1$s. Days follow your account\'s time zone.</string>
+    <string name="screen_time_by_category">By category</string>
+    <string name="screen_time_uncategorized">Uncategorized</string>
+    <string name="screen_time_empty_today">Nothing tracked yet</string>
+    <string name="screen_time_empty_day">Nothing tracked that day</string>
+    <string name="screen_time_empty_body">Once a paired device syncs, your screen time shows up here, day by day.</string>
+    <string name="screen_time_unreachable">Can\'t reach your server right now.</string>
+    <string name="screen_time_rate_limited">Your server is busy. Try again in a minute.</string>
+    <string name="screen_time_failed">Your server did not send your screen time. If this keeps happening, it may need an update.</string>
+    <string name="screen_time_retry">Try again</string>
+    <string name="screen_time_back">Back</string>
+
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>
     <string name="buffer_empty">Nothing buffered right now.</string>

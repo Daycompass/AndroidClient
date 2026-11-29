@@ -166,7 +166,8 @@ class SetupViewModel(
         }
     }
 
-    private fun showRepairing() {
+    /** The server refused the token; the token is already forgotten. */
+    fun showRepairing() {
         screen = Screen.Pairing(repairing = true)
     }
 
