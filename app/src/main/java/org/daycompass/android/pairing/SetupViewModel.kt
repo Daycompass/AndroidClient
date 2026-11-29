@@ -132,14 +132,15 @@ class SetupViewModel(
 
     /**
      * Checks the device once per app start (identity and clock, never on a timer), then
-     * collects and uploads right away instead of waiting for the next background run.
+     * collects and uploads, and syncs missions, right away instead of waiting for the next
+     * background run.
      */
     private fun syncNow(checkDevice: Boolean) {
         val app = getApplication<Application>()
         viewModelScope.launch {
             val skew =
                 if (checkDevice) {
-                    when (val check = withContext(Dispatchers.IO) { Sync.engine(app).checkDevice() }) {
+                    when (val check = withContext(Dispatchers.IO) { Sync.checkDevice(app) }) {
                         is DeviceCheck.Ok -> check.clockSkewSeconds
                         DeviceCheck.NeedsRepairing -> return@launch showRepairing()
                         DeviceCheck.Unknown -> null
@@ -149,6 +150,8 @@ class SetupViewModel(
                 }
             val result = withContext(Dispatchers.IO) { Sync.runOnce(app) }
             if (result == SyncResult.NeedsRepairing) return@launch showRepairing()
+            val missions = withContext(Dispatchers.IO) { Sync.runMissions(app) }
+            if (missions == SyncResult.NeedsRepairing) return@launch showRepairing()
             val status =
                 withContext(Dispatchers.IO) {
                     SyncStatus(

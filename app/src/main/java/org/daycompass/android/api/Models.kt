@@ -1,5 +1,7 @@
 package org.daycompass.android.api
 
+import org.daycompass.android.missions.MissionChanges
+
 /** One observed event, as sent to `POST /api/v1/events`. Events carry no category. */
 data class Event(
     /** 32 lowercase hex characters, stable for the observed event. */
@@ -62,4 +64,26 @@ sealed interface EventOutcome {
 data class IngestResult(
     val outcomes: List<EventOutcome>,
     val serverTime: Long,
+)
+
+sealed interface RecordOutcome {
+    data object Applied : RecordOutcome
+
+    /** The server holds a newer version; it is in the same response's changes. */
+    data object Stale : RecordOutcome
+
+    /** Refused for good: resending it unchanged gets the same answer. Log [reason] only. */
+    data class Rejected(
+        val reason: String?,
+    ) : RecordOutcome
+}
+
+/** One missions sync round trip. */
+data class MissionSyncResult(
+    /** One per pushed record, in push order: missions, tasks, time entries, reviews. */
+    val outcomes: List<RecordOutcome>,
+    /** The server's versions, to apply over the local copy. */
+    val changes: MissionChanges,
+    val cursor: Long,
+    val hasMore: Boolean,
 )

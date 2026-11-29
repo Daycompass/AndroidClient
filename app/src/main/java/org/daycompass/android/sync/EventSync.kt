@@ -97,21 +97,8 @@ class EventSync(
                 null
             }
 
-            ApiResult.Unauthenticated -> {
-                setup.markUnauthenticated()
-                SyncResult.NeedsRepairing
-            }
-
-            is ApiResult.RateLimited -> {
-                SyncResult.RateLimited(result.retryAfterSeconds)
-            }
-
-            is ApiResult.NetworkError -> {
-                SyncResult.Unreachable
-            }
-
-            is ApiResult.ApiError, ApiResult.MalformedResponse -> {
-                SyncResult.ServerError
+            else -> {
+                result.toFailure(setup)
             }
         }
     }
@@ -121,8 +108,32 @@ class EventSync(
     }
 }
 
-private fun SetupState.toSyncResult() =
+internal fun SetupState.toSyncResult() =
     when (this) {
         SetupState.NeedsRepairing -> SyncResult.NeedsRepairing
         else -> SyncResult.NotPaired
+    }
+
+/**
+ * A failed device request, the same for every device route: a `401` forgets the token so no
+ * further device request is made until pairing again, a `429` carries its delay.
+ */
+internal fun ApiResult<*>.toFailure(setup: DeviceSetup): SyncResult =
+    when (this) {
+        ApiResult.Unauthenticated -> {
+            setup.markUnauthenticated()
+            SyncResult.NeedsRepairing
+        }
+
+        is ApiResult.RateLimited -> {
+            SyncResult.RateLimited(retryAfterSeconds)
+        }
+
+        is ApiResult.NetworkError -> {
+            SyncResult.Unreachable
+        }
+
+        is ApiResult.Success, is ApiResult.ApiError, ApiResult.MalformedResponse -> {
+            SyncResult.ServerError
+        }
     }

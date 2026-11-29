@@ -6,6 +6,8 @@ self-hosted, open-source screen time backend for students.
 **Status: first complete flow, not yet tested on a real device.** Pairing,
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
+Missions are in progress: the local copy and its sync exist, the screens
+do not yet.
 
 ## What it does
 
@@ -31,6 +33,13 @@ has run on a phone or against a real server yet. There is no release build.
    entries still waiting to be sent (package name, collected time, duration).
    This reads only the device's own buffer — the app never reads events back
    from the server.
+6. **Missions** (in progress, no screens yet): the app keeps a copy of your
+   account's missions, tasks, tracked time and weekly reviews on the device,
+   so they can be edited offline, and syncs it both ways with your server —
+   when the app is opened, hourly in the background, and a few seconds after
+   an edit here. When two devices edit the same thing, the later edit wins,
+   as on the dashboard. Screen time statistics stay on the dashboard: the
+   server only shows them to a logged-in browser, never to a device.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -43,6 +52,21 @@ the start time and the duration, and the app's display name (for example
 the definitive identifier; the display name is only ever a label for the
 dashboard. Nothing else: no website domains, no content, no location, no
 categories, nothing from before pairing.
+
+Missions: the missions, tasks, time entries and weekly reviews edited on
+this device, exactly as the dashboard stores them (titles, notes, the
+review's answers, dates and times). The app also receives the account's
+missions data from the server and stores it on the device. It is never
+logged and, like all app data, excluded from backups. A deletion is sent as
+a marker (a tombstone) that keeps only ids, numbers and times, never text.
+
+## Known limitations
+
+- Days and weeks of missions (a task's day, a review's week) follow the
+  phone's time zone, with ISO weeks from Monday to Sunday. The server uses
+  the account's time zone, which a device cannot read; if the two differ,
+  a task planned close to midnight can land on a different day than on the
+  dashboard.
 
 ## Principles
 
