@@ -83,11 +83,53 @@ class MissionStoreTest {
             )
         dao.saveTimeEntry(entry)
 
-        store.delete(entry)
+        store.deleteEntry(entry.id)
 
         val tombstone = dao.timeEntries.getValue(entry.id)
         assertTrue(tombstone.deleted && tombstone.dirty)
         assertEquals(now + 1, tombstone.updatedAt)
+    }
+
+    @Test
+    fun addedTimeGoesOnALiveTaskOnly() {
+        val live = task(day = null, position = "a0")
+        val gone = task(day = null, position = "a1").copy(deleted = true).also(dao::saveTask)
+
+        store.addEntry(live.id, now - 2700, now)
+        store.addEntry(gone.id, now - 2700, now)
+
+        val added = dao.timeEntries.values.single()
+        assertEquals(listOf(live.id, now - 2700, now), listOf(added.taskId, added.startTs, added.endTs))
+        assertTrue(added.dirty)
+    }
+
+    @Test
+    fun aCorrectionChangesTaskStartAndEnd() {
+        val other = task(day = null, position = "a0")
+        val entry =
+            TimeEntry(id = TestValues.hex(), taskId = TestValues.hex(), startTs = now - 60, endTs = now, updatedAt = 0)
+        dao.saveTimeEntry(entry)
+
+        store.correctEntry(entry.id, other.id, now - 3600, now - 1800)
+
+        val corrected = dao.timeEntries.getValue(entry.id)
+        assertEquals(
+            listOf(other.id, now - 3600, now - 1800),
+            listOf(corrected.taskId, corrected.startTs, corrected.endTs),
+        )
+        assertTrue(corrected.dirty)
+    }
+
+    @Test
+    fun aRunningEntryIsNeitherCorrectedNorDeleted() {
+        val other = task(day = null, position = "a0")
+        val running = runningSince(now - 600)
+        dao.saveTimeEntry(running)
+
+        store.correctEntry(running.id, other.id, now - 3600, now - 1800)
+        store.deleteEntry(running.id)
+
+        assertEquals(running, dao.timeEntries.getValue(running.id))
     }
 
     private fun task(
