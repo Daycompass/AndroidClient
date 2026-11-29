@@ -134,6 +134,18 @@
     <string name="focus_add_task">Add a task</string>
     <string name="focus_back">Back to Today</string>
 
+    <string name="plan_title">Plan</string>
+    <string name="plan_previous_week">Previous week</string>
+    <string name="plan_this_week">This week</string>
+    <string name="plan_next_week">Next week</string>
+    <string name="plan_hide_done">Hide done tasks</string>
+    <string name="plan_show_done">Show done tasks</string>
+    <string name="plan_backlog">Backlog</string>
+    <string name="plan_today">Today</string>
+    <string name="plan_add_task">Add a task</string>
+    <string name="plan_close">Close</string>
+    <string name="plan_move_to">Move %1$s to another day or the backlog</string>
+
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>
     <string name="buffer_empty">Nothing buffered right now.</string>
