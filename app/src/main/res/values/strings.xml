@@ -146,6 +146,36 @@
     <string name="plan_close">Close</string>
     <string name="plan_move_to">Move %1$s to another day or the backlog</string>
 
+    <string name="log_title">Log</string>
+    <string name="log_add_time">Add time</string>
+    <string name="log_add_hint">For time without a timer, such as studying away from your devices.</string>
+    <string name="log_no_tasks">Time goes on a task. Plan one for this week, or put one in the backlog, first.</string>
+    <string name="log_task">Task: %1$s</string>
+    <string name="log_other_weeks">Other weeks</string>
+    <string name="log_minutes">Minutes</string>
+    <string name="log_minutes_placeholder">45</string>
+    <string name="log_minutes_invalid">Enter a whole number of minutes from 1 to 1440.</string>
+    <string name="log_ended_at">Ended at</string>
+    <string name="log_just_now">Just now</string>
+    <string name="log_just_now_help">Just now, unless you pick a date or time.</string>
+    <string name="log_pick">OK</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="log_week_total">Tracked this week: %1$s</string>
+    <string name="log_day_tracked">%1$s: %2$s tracked</string>
+    <string name="log_zone">Select an entry to correct or delete it. Days are counted in %1$s, this phone\'s time zone.</string>
+    <string name="log_edit">Correct</string>
+    <string name="log_running">This time is still being tracked. Stop the timer to correct or delete it.</string>
+    <string name="log_stop">Stop</string>
+    <string name="log_correct">Correct time</string>
+    <string name="log_start">Start</string>
+    <string name="log_end">End</string>
+    <string name="log_save">Save</string>
+    <string name="log_delete">Delete</string>
+    <string name="log_delete_confirm">Delete this time on %1$s?</string>
+    <string name="log_start_in_future">The start is in the future.</string>
+    <string name="log_end_in_future">The end is in the future.</string>
+    <string name="log_end_not_after_start">The end has to be after the start.</string>
+
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>
     <string name="buffer_empty">Nothing buffered right now.</string>

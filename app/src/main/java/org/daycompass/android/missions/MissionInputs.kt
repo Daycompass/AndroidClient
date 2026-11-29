@@ -1,10 +1,13 @@
 package org.daycompass.android.missions
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,9 +17,16 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -34,13 +45,21 @@ import org.daycompass.android.R
 import org.daycompass.android.ui.components.DcButton
 import org.daycompass.android.ui.components.DcButtonVariant
 import org.daycompass.android.ui.components.DcTextField
+import org.daycompass.android.ui.components.SupportingText
 import org.daycompass.android.ui.theme.Dc
 import org.daycompass.android.ui.theme.DcRadius
 import org.daycompass.android.ui.theme.DcSize
 import org.daycompass.android.ui.theme.DcSpacing
 import org.daycompass.android.ui.theme.mission
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
 
-// The mission filter and the one-line task entry, shared by Today and Plan.
+// The mission filter and the one-line task entry, shared by Today and Plan, and the inputs of Log.
 
 /** "All", then each active mission. Only narrows the task lists. */
 @Composable
@@ -153,3 +172,117 @@ private fun MissionPicker(
         }
     }
 }
+
+private enum class Picking { Date, Time }
+
+/**
+ * A date and a time of the phone's zone, each picked in its own dialog, the time to the minute.
+ * With [onClear], [value] `null` means just now: it shows [now], and "Just now" brings that back.
+ */
+@Composable
+internal fun DateTimeField(
+    label: String,
+    value: Long?,
+    now: Long,
+    onChange: (Long) -> Unit,
+    error: String? = null,
+    onClear: (() -> Unit)? = null,
+) {
+    var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
+    val shown = Instant.ofEpochSecond(value ?: now).atZone(ZoneId.systemDefault())
+    val clock = DateFormat.getTimeFormat(LocalContext.current)
+    Column(verticalArrangement = Arrangement.spacedBy(DcSpacing.space2)) {
+        Text(text = label, style = Dc.type.label, color = Dc.colors.text)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
+            verticalArrangement = Arrangement.spacedBy(DcSpacing.space2),
+        ) {
+            DcButton(PICKED_DAY.format(shown), onClick = { picking = Picking.Date }, variant = DcButtonVariant.Neutral)
+            DcButton(
+                text = clock.format(Date.from(shown.toInstant())),
+                onClick = { picking = Picking.Time },
+                variant = DcButtonVariant.Neutral,
+            )
+            if (value != null && onClear != null) {
+                DcButton(stringResource(R.string.log_just_now), onClick = onClear, variant = DcButtonVariant.Neutral)
+            }
+        }
+        val helper = if (value == null && onClear != null) stringResource(R.string.log_just_now_help) else null
+        SupportingText(helper = helper, error = error)
+    }
+    val pick = { ts: Long ->
+        onChange(ts)
+        picking = null
+    }
+    when (picking) {
+        Picking.Date -> DatePick(shown, onDismiss = { picking = null }, onPick = pick)
+        Picking.Time -> TimePick(label, shown, onDismiss = { picking = null }, onPick = pick)
+        null -> Unit
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DatePick(
+    shown: ZonedDateTime,
+    onDismiss: () -> Unit,
+    onPick: (Long) -> Unit,
+) {
+    // The picker counts in UTC midnights.
+    val state = rememberDatePickerState(initialSelectedDateMillis = shown.toLocalDate().toEpochDay() * DAY_MILLIS)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            DcButton(stringResource(R.string.log_pick), onClick = {
+                val millis = state.selectedDateMillis
+                if (millis ==
+                    null
+                ) {
+                    onDismiss()
+                } else {
+                    onPick(shown.with(LocalDate.ofEpochDay(millis / DAY_MILLIS)).toEpochSecond())
+                }
+            })
+        },
+        dismissButton = {
+            DcButton(stringResource(R.string.log_cancel), onClick = onDismiss, variant = DcButtonVariant.Neutral)
+        },
+    ) {
+        DatePicker(state)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimePick(
+    label: String,
+    shown: ZonedDateTime,
+    onDismiss: () -> Unit,
+    onPick: (Long) -> Unit,
+) {
+    val state = rememberTimePickerState(shown.hour, shown.minute, DateFormat.is24HourFormat(LocalContext.current))
+    TimePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            DcButton(stringResource(R.string.log_pick), onClick = {
+                onPick(
+                    shown
+                        .withHour(state.hour)
+                        .withMinute(state.minute)
+                        .withSecond(0)
+                        .toEpochSecond(),
+                )
+            })
+        },
+        title = { Text(text = label, style = Dc.type.label, color = Dc.colors.text) },
+        dismissButton = {
+            DcButton(stringResource(R.string.log_cancel), onClick = onDismiss, variant = DcButtonVariant.Neutral)
+        },
+    ) {
+        TimePicker(state)
+    }
+}
+
+// In English like every text of the app.
+private val PICKED_DAY = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH)
+private const val DAY_MILLIS = 86_400_000L
