@@ -105,6 +105,9 @@ data class MissionInput(
             updatedAt = 0,
         )
 
+    // Leaves out what was typed, like the records' own `toString`.
+    override fun toString() = "MissionInput(colour=$colour, startsOn=$startsOn, endsOn=$endsOn)"
+
     private companion object {
         // Kept across a configuration change by `rememberSaveable`.
         private const val serialVersionUID = 1L
