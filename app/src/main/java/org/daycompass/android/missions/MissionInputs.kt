@@ -59,7 +59,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-// The mission filter and the one-line task entry, shared by Today and Plan, and the inputs of Log.
+// The mission filter and the one-line task entry, shared by Today and Plan, and the inputs of Log
+// and Missions.
 
 /** "All", then each active mission. Only narrows the task lists. */
 @Composable
@@ -82,7 +83,7 @@ internal fun FilterChips(
 }
 
 @Composable
-private fun Chip(
+internal fun Chip(
     text: String,
     colour: Color?,
     selected: Boolean,
@@ -214,34 +215,68 @@ internal fun DateTimeField(
         onChange(ts)
         picking = null
     }
+    val pickDay = { day: LocalDate -> pick(shown.with(day).toEpochSecond()) }
     when (picking) {
-        Picking.Date -> DatePick(shown, onDismiss = { picking = null }, onPick = pick)
+        Picking.Date -> DatePick(shown.toLocalDate(), onDismiss = { picking = null }, onPick = pickDay)
         Picking.Time -> TimePick(label, shown, onDismiss = { picking = null }, onPick = pick)
         null -> Unit
     }
 }
 
+/** A day, picked in a dialog, or none. */
+@Composable
+internal fun DateField(
+    label: String,
+    value: LocalDate?,
+    onChange: (LocalDate?) -> Unit,
+    error: String? = null,
+) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(DcSpacing.space2)) {
+        Text(text = label, style = Dc.type.label, color = Dc.colors.text)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
+            verticalArrangement = Arrangement.spacedBy(DcSpacing.space2),
+        ) {
+            DcButton(
+                text = value?.let(PICKED_DAY::format) ?: stringResource(R.string.missions_pick_date),
+                onClick = { picking = true },
+                variant = DcButtonVariant.Neutral,
+            )
+            if (value != null) {
+                DcButton(
+                    stringResource(R.string.missions_no_date),
+                    { onChange(null) },
+                    variant = DcButtonVariant.Neutral,
+                )
+            }
+        }
+        SupportingText(helper = null, error = error)
+    }
+    if (picking) {
+        DatePick(value, onDismiss = { picking = false }) {
+            onChange(it)
+            picking = false
+        }
+    }
+}
+
+/** [initial] `null`: nothing picked yet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DatePick(
-    shown: ZonedDateTime,
+    initial: LocalDate?,
     onDismiss: () -> Unit,
-    onPick: (Long) -> Unit,
+    onPick: (LocalDate) -> Unit,
 ) {
     // The picker counts in UTC midnights.
-    val state = rememberDatePickerState(initialSelectedDateMillis = shown.toLocalDate().toEpochDay() * DAY_MILLIS)
+    val state = rememberDatePickerState(initialSelectedDateMillis = initial?.let { it.toEpochDay() * DAY_MILLIS })
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             DcButton(stringResource(R.string.log_pick), onClick = {
                 val millis = state.selectedDateMillis
-                if (millis ==
-                    null
-                ) {
-                    onDismiss()
-                } else {
-                    onPick(shown.with(LocalDate.ofEpochDay(millis / DAY_MILLIS)).toEpochSecond())
-                }
+                if (millis == null) onDismiss() else onPick(LocalDate.ofEpochDay(millis / DAY_MILLIS))
             })
         },
         dismissButton = {

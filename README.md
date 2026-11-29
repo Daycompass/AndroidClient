@@ -7,7 +7,8 @@ self-hosted, open-source screen time backend for students.
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
 Missions are in progress: the local copy, its sync, the bottom bar and the
-Today, Focus, Plan and Log screens exist; the Missions tab does not yet.
+Today, Focus, Plan, Log and Missions screens exist; the weekly review does
+not yet.
 
 ## What it does
 
@@ -34,8 +35,8 @@ Today, Focus, Plan and Log screens exist; the Missions tab does not yet.
    This reads only the device's own buffer — the app never reads events back
    from the server.
 6. **Missions** (in progress): after pairing, a bottom bar switches between
-   Today, Plan, Log, Missions and Device. Device holds the connected screen;
-   Missions is a placeholder for now. The app keeps a copy of your
+   Today, Plan, Log, Missions and Device. Device holds the connected screen.
+   The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
@@ -63,6 +64,13 @@ Today, Focus, Plan and Log screens exist; the Missions tab does not yet.
    it: how many minutes (1 to 1440), ending just now unless you pick an
    end. Tap an entry to correct its task, start and end, or to delete it;
    a running one can only be stopped first. Times are picked to the minute.
+10. **Missions**, as on the dashboard: every mission, active ones first, with
+    its time this week (against its weekly goal, if it has one) and in
+    total. A new mission needs only a title; its colour starts as one no
+    active mission uses. The weekly goal (in hours), a description, why it
+    matters to you and a start and end date wait under "More details". Edit
+    a mission or archive it (and back); archiving keeps its history. Above
+    three active missions the screen suggests archiving some.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -94,6 +102,8 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
   entry: a device cannot read screen time statistics from the server. It
   also shows no review-day reminder until the weekly review is in the app.
   Log, for the same reason, shows no focus time per entry.
+- Missions has no North Star: it is an account setting a device can neither
+  read nor change. Set it on the dashboard.
 
 ## Principles
 

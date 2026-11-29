@@ -187,7 +187,8 @@ private fun lengthOf(
     now: Long,
 ) = ((entry.endTs ?: now) - entry.startTs).coerceAtLeast(0)
 
-private fun within(
+/** The part of [entry] within `[start, end)`, a running one up to [now]. */
+internal fun within(
     entry: TrackedEntry,
     start: Long,
     end: Long,
