@@ -19,7 +19,7 @@ import org.daycompass.android.usage.sanitizeText
 import java.time.LocalDate
 import java.time.ZoneId
 
-private const val MINUTE_MILLIS = 60_000L
+internal const val MINUTE_MILLIS = 60_000L
 
 /** Plan: one week of the local missions copy next to the backlog, read again whenever it changes. */
 class PlanViewModel(

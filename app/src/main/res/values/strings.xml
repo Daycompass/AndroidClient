@@ -82,7 +82,6 @@
     <string name="tab_log">Log</string>
     <string name="tab_missions">Missions</string>
     <string name="tab_device">Device</string>
-    <string name="tab_not_built">This part of Missions isn\'t in the app yet. Use your Daycompass dashboard for now.</string>
 
     <string name="today_title">Today</string>
     <string name="today_open_focus">Focus</string>
@@ -175,6 +174,56 @@
     <string name="log_start_in_future">The start is in the future.</string>
     <string name="log_end_in_future">The end is in the future.</string>
     <string name="log_end_not_after_start">The end has to be after the start.</string>
+
+    <string name="missions_title">Your missions</string>
+    <plurals name="missions_many_active">
+        <item quantity="one">%d active mission. Most people get further with three or fewer at a time. Archiving one keeps its history.</item>
+        <item quantity="other">%d active missions. Most people get further with three or fewer at a time. Archiving one keeps its history.</item>
+    </plurals>
+    <string name="missions_empty_title">No missions yet</string>
+    <string name="missions_empty_body">A mission is a goal you put hours into, like a subject or a project. Add your first one below.</string>
+    <string name="missions_archived">Archived</string>
+    <string name="missions_period">%1$s to %2$s</string>
+    <string name="missions_from">From %1$s</string>
+    <string name="missions_until">Until %1$s</string>
+    <string name="missions_why_line">Why: %1$s</string>
+    <string name="missions_week">This week</string>
+    <string name="missions_total">%1$s in total</string>
+    <string name="missions_archive">Archive</string>
+    <string name="missions_unarchive">Unarchive</string>
+    <string name="missions_edit">Edit</string>
+    <string name="missions_close">Close</string>
+    <string name="missions_zone">Weeks run Monday to Sunday in %1$s, this phone\'s time zone.</string>
+    <string name="missions_new">New mission</string>
+    <string name="missions_add">Add mission</string>
+    <string name="missions_save">Save</string>
+    <string name="missions_field_title">Title</string>
+    <string name="missions_title_placeholder">Maths A-levels</string>
+    <string name="missions_title_blank">Enter a title for the mission.</string>
+    <string name="missions_colour">Colour</string>
+    <!-- The palette slots 0 to 7, in slot order, as on the dashboard. -->
+    <string-array name="missions_colours">
+        <item>Amber</item>
+        <item>Berry</item>
+        <item>Green</item>
+        <item>Blue</item>
+        <item>Violet</item>
+        <item>Orange</item>
+        <item>Teal</item>
+        <item>Brown</item>
+    </string-array>
+    <string name="missions_more">More details</string>
+    <string name="missions_fewer">Fewer details</string>
+    <string name="missions_goal">Weekly goal in hours</string>
+    <string name="missions_goal_help">Empty for no goal.</string>
+    <string name="missions_goal_invalid">Enter a number of hours from 0 to 168, or leave it empty.</string>
+    <string name="missions_description">Description</string>
+    <string name="missions_why">Why it matters to you</string>
+    <string name="missions_starts">Starts on</string>
+    <string name="missions_ends">Ends on</string>
+    <string name="missions_pick_date">Pick a date</string>
+    <string name="missions_no_date">Remove date</string>
+    <string name="missions_period_inverted">The end can\'t be before the start.</string>
 
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>

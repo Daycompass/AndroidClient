@@ -19,8 +19,6 @@ import org.daycompass.android.buffer.BufferDatabase
 import java.time.LocalDate
 import java.time.ZoneId
 
-private const val MINUTE_MILLIS = 60_000L
-
 /** Log: one week of tracked time from the local missions copy, read again whenever it changes. */
 class LogViewModel(
     application: Application,
