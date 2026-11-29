@@ -45,9 +45,23 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** The Missions tab: every mission, active ones first, to edit or archive, and a form for a new one. */
+/** The Missions tab: every mission, or the weekly review on top of it. */
 @Composable
-fun MissionsTab(vm: ManageViewModel = viewModel()) {
+fun MissionsTab() {
+    var reviewing by rememberSaveable { mutableStateOf(false) }
+    if (reviewing) {
+        ReviewScreen(onBack = { reviewing = false })
+    } else {
+        ManageScreen(onReview = { reviewing = true })
+    }
+}
+
+/** Every mission, active ones first, to edit or archive, and a form for a new one. */
+@Composable
+private fun ManageScreen(
+    onReview: () -> Unit,
+    vm: ManageViewModel = viewModel(),
+) {
     // Blank while the first read runs, a moment at most.
     val data = vm.data ?: return
     val view = data.view(vm.now, ZoneId.systemDefault())
@@ -57,6 +71,12 @@ fun MissionsTab(vm: ManageViewModel = viewModel()) {
             style = Dc.type.heading1,
             color = Dc.colors.text,
             modifier = Modifier.semantics { heading() },
+        )
+        DcButton(
+            text = stringResource(R.string.missions_open_review),
+            onClick = onReview,
+            variant = DcButtonVariant.Secondary,
+            modifier = Modifier.fillMaxWidth(),
         )
         if (view.active > ACTIVE_HINT_ABOVE) {
             Text(
