@@ -7,7 +7,7 @@ self-hosted, open-source screen time backend for students.
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
 Missions are in progress: the local copy, its sync, the bottom bar and the
-Today, Focus and Plan screens exist; Log and the Missions tab do not yet.
+Today, Focus, Plan and Log screens exist; the Missions tab does not yet.
 
 ## What it does
 
@@ -35,7 +35,7 @@ Today, Focus and Plan screens exist; Log and the Missions tab do not yet.
    from the server.
 6. **Missions** (in progress): after pairing, a bottom bar switches between
    Today, Plan, Log, Missions and Device. Device holds the connected screen;
-   Log and Missions are placeholders for now. The app keeps a copy of your
+   Missions is a placeholder for now. The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
@@ -57,6 +57,12 @@ Today, Focus and Plan screens exist; Log and the Missions tab do not yet.
    day, or to the end of another day of the week or of the backlog. Filter
    by mission and hide done tasks. There is no drag and drop: buttons and a
    menu do the moving.
+9. **Log**, as on the dashboard: one week of tracked time, a timeline and a
+   total per day, with buttons for the week before and after. Add time
+   without a timer to a task of the backlog, of the week, or one tracked in
+   it: how many minutes (1 to 1440), ending just now unless you pick an
+   end. Tap an entry to correct its task, start and end, or to delete it;
+   a running one can only be stopped first. Times are picked to the minute.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -87,6 +93,7 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
 - Today has no screen time row under the timeline and no distraction per
   entry: a device cannot read screen time statistics from the server. It
   also shows no review-day reminder until the weekly review is in the app.
+  Log, for the same reason, shows no focus time per entry.
 
 ## Principles
 
