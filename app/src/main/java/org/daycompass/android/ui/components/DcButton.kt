@@ -166,8 +166,8 @@ private fun Modifier.edgeAndFace(
         drawRoundRect(look.fill, topLeft = Offset(0f, drop().toPx()), size = faceSize, cornerRadius = corner)
     }
 
-/** Keyboard focus ring: drawn outside the control, never removed. */
-private fun Modifier.focusRing(
+/** Keyboard focus ring: drawn outside the control, never removed. Fits controls with radius-lg corners. */
+internal fun Modifier.focusRing(
     visible: Boolean,
     color: Color,
 ): Modifier =
