@@ -35,6 +35,7 @@ private const val SECONDS_PER_MINUTE = 60L
 fun ConnectedScreen(
     serverHost: String,
     status: SyncStatus,
+    onShowScreenTime: () -> Unit,
     onShowBuffer: () -> Unit,
 ) {
     ScreenColumn {
@@ -76,10 +77,15 @@ fun ConnectedScreen(
             )
         }
         DcButton(
+            text = stringResource(R.string.screen_time_show),
+            onClick = onShowScreenTime,
+            modifier = Modifier.fillMaxWidth().padding(top = DcSpacing.space2),
+        )
+        DcButton(
             text = stringResource(R.string.buffer_show),
             onClick = onShowBuffer,
             variant = DcButtonVariant.Neutral,
-            modifier = Modifier.fillMaxWidth().padding(top = DcSpacing.space2),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -107,6 +113,7 @@ private fun ConnectedScreenPreview() {
         ConnectedScreen(
             serverHost = "example.org",
             status = SyncStatus(syncing = false, lastResult = SyncResult.Unreachable, pendingEvents = 42),
+            onShowScreenTime = {},
             onShowBuffer = {},
         )
     }

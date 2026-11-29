@@ -104,12 +104,43 @@ class DeviceApiClientTest {
     }
 
     @Test
+    fun statsAsksForAccountDaysAndKeepsTheUncategorizedTotal() {
+        val secret = TestValues.tokenValue()
+        server.enqueue(
+            json(
+                200,
+                """{"days":[{"day_start_ts":1799942400,"category":"Study","total_duration_secs":5400},""" +
+                    """{"day_start_ts":1799942400,"total_duration_secs":300}]}""",
+            ),
+        )
+
+        val result = client.stats(DeviceToken(secret), 1_799_900_000, 1_800_000_000)
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/v1/device/stats", request.url.encodedPath)
+        assertEquals("1799900000", request.url.queryParameter("start_ts"))
+        assertEquals("1800000000", request.url.queryParameter("end_ts"))
+        assertEquals("account", request.url.queryParameter("day_boundary"))
+        assertEquals("Bearer $secret", request.headers["Authorization"])
+        assertEquals(
+            listOf(
+                DailyCategoryTotal(1_799_942_400, "Study", 5400),
+                DailyCategoryTotal(1_799_942_400, null, 300),
+            ),
+            (result as ApiResult.Success).value,
+        )
+    }
+
+    @Test
     fun deviceRoutesMap401ToUnauthenticated() {
+        server.enqueue(error(401, "unauthenticated"))
         server.enqueue(error(401, "unauthenticated"))
         server.enqueue(error(401, "unauthenticated"))
 
         assertEquals(ApiResult.Unauthenticated, client.me(token()))
         assertEquals(ApiResult.Unauthenticated, client.sendEvents(token(), listOf(event())))
+        assertEquals(ApiResult.Unauthenticated, client.stats(token(), 0, 1))
     }
 
     @Test

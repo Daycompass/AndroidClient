@@ -15,9 +15,14 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import org.daycompass.android.api.ApiResult
+import org.daycompass.android.api.DailyCategoryTotal
+import org.daycompass.android.api.DeviceApiClient
 import org.daycompass.android.buffer.BufferDatabase
 import org.daycompass.android.buffer.BufferedEvent
 import org.daycompass.android.pairing.DeviceSetup
+import org.daycompass.android.pairing.SetupState
+import org.daycompass.android.screentime.ScreenTimeRead
 import org.daycompass.android.usage.UsageCollection
 import org.daycompass.android.usage.hasUsageAccess
 import org.daycompass.android.usage.packageManagerLabelResolver
@@ -103,6 +108,36 @@ object Sync {
 
     /** Syncs the local missions copy both ways. Blocks; call it off the main thread. */
     fun runMissions(context: Context): SyncResult = rateLimited(context, missionsBucket) { missions(context).sync() }
+
+    /**
+     * The account's screen time with `start_ts` in [startTs, endTs), for a screen that shows it.
+     * The server counts it against the same budget as an upload, so it shares the events bucket.
+     * Blocks; call it off the main thread.
+     */
+    fun screenTime(
+        context: Context,
+        startTs: Long,
+        endTs: Long,
+    ): ScreenTimeRead {
+        var totals: List<DailyCategoryTotal>? = null
+        val result =
+            rateLimited(context, eventsBucket) {
+                val setup = DeviceSetup.get(context)
+                when (val paired = setup.load()) {
+                    is SetupState.Paired -> {
+                        when (val read = DeviceApiClient(paired.serverUrl).stats(paired.token, startTs, endTs)) {
+                            is ApiResult.Success -> SyncResult.Done.also { totals = read.value }
+                            else -> read.toFailure(setup)
+                        }
+                    }
+
+                    else -> {
+                        paired.toSyncResult()
+                    }
+                }
+            }
+        return totals?.let { ScreenTimeRead.Loaded(it) } ?: ScreenTimeRead.Failed(result)
+    }
 
     /**
      * Runs [sync] unless a `Retry-After` of its [bucket] is still running: then no

@@ -7,7 +7,8 @@ self-hosted, open-source screen time backend for students.
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
 Missions are in place: the local copy, its sync, the bottom bar and the
-Today, Focus, Plan, Log, Missions and weekly review screens.
+Today, Focus, Plan, Log, Missions and weekly review screens. The Device tab
+shows the account's screen time per day and category.
 
 ## What it does
 
@@ -40,8 +41,7 @@ Today, Focus, Plan, Log, Missions and weekly review screens.
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
    an edit here. When two devices edit the same thing, the later edit wins,
-   as on the dashboard. Screen time statistics stay on the dashboard: the
-   server only shows them to a logged-in browser, never to a device.
+   as on the dashboard.
 7. **Today**, as on the dashboard: the day's tasks, added with one line (a
    title and a mission, or "Other" for none). Mark a task done, start and
    stop its timer, move it to tomorrow or up and down the list, take over
@@ -80,6 +80,13 @@ Today, Focus, Plan, Log, Missions and weekly review screens.
     reads. **Share as Markdown** hands the week to the Android share sheet,
     and only after asking: the app you pick gets the week's hours, the
     titles of its missions and tasks, and your answers.
+12. **Screen time**, from the Device tab, like the dashboard's overview:
+    one day's total and its time per category, and a bar per day of its
+    week; tap a bar or step a day back and forth. It counts every device of
+    your account, as far as they have synced, and is read from your server
+    when the screen opens or shows another week, never in the background.
+    Per-app totals stay on the dashboard: the server hands a device only
+    totals per day and category.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -100,6 +107,10 @@ missions data from the server and stores it on the device. It is never
 logged and, like all app data, excluded from backups. A deletion is sent as
 a marker (a tombstone) that keeps only ids, numbers and times, never text.
 
+Screen time: to show it, the app sends your server only the time range of
+the week on screen and gets back a total per day and category name. It is
+kept in memory while the screen is open and never stored on the device.
+
 ## Known limitations
 
 - Days and weeks of missions (a task's day, a review's week) follow the
@@ -107,8 +118,11 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
   the account's time zone, which a device cannot read; if the two differ,
   a task planned close to midnight can land on a different day than on the
   dashboard.
+- Screen time days follow the account's time zone. The app places them on
+  this phone's dates, which is right as long as the two zones are less than
+  12 hours apart.
 - Today has no screen time row under the timeline and no distraction per
-  entry: a device cannot read screen time statistics from the server. It
+  entry: the server hands a device only totals per day and category. It
   also shows no review-day reminder: the review day is an account setting
   a device cannot read. Log, for the same reason, shows no focus time per
   entry, and the weekly review no distraction time.
@@ -136,6 +150,9 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
 - A Daycompass server reachable over HTTPS with a certificate the device
   trusts (for example from Let's Encrypt). Self-signed certificates and
   user-installed CAs are not accepted.
+- For the screen time screen, a server that has `GET /api/v1/device/stats`
+  (Daycompass/Daycompass#110). An older server makes that screen show an
+  error; everything else works.
 
 ## Backend
 
