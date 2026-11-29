@@ -105,20 +105,22 @@ private fun DaycompassApp(viewModel: SetupViewModel) {
                     UsageAccessScreen(screen.serverHost)
                 }
 
-                screen.showingBuffer -> {
-                    BufferScreen(
-                        events = viewModel.bufferedEvents,
-                        totalCount = screen.status.pendingEvents,
-                        onBack = viewModel::hideBufferedEvents,
-                    )
-                }
-
                 else -> {
-                    ConnectedScreen(
-                        serverHost = screen.serverHost,
-                        status = screen.status,
-                        onShowBuffer = viewModel::showBufferedEvents,
-                    )
+                    MainTabs {
+                        if (screen.showingBuffer) {
+                            BufferScreen(
+                                events = viewModel.bufferedEvents,
+                                totalCount = screen.status.pendingEvents,
+                                onBack = viewModel::hideBufferedEvents,
+                            )
+                        } else {
+                            ConnectedScreen(
+                                serverHost = screen.serverHost,
+                                status = screen.status,
+                                onShowBuffer = viewModel::showBufferedEvents,
+                            )
+                        }
+                    }
                 }
             }
         }

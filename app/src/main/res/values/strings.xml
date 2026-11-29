@@ -77,6 +77,13 @@
     <string name="usage_access_open_settings">Open settings</string>
     <string name="usage_access_hint">Find Daycompass in the list, turn on usage access, then come back here.</string>
 
+    <string name="tab_today">Today</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_log">Log</string>
+    <string name="tab_missions">Missions</string>
+    <string name="tab_device">Device</string>
+    <string name="tab_not_built">This part of Missions isn\'t in the app yet. Use your Daycompass dashboard for now.</string>
+
     <string name="buffer_show">View buffered entries</string>
     <string name="buffer_title">Waiting to be sent</string>
     <string name="buffer_empty">Nothing buffered right now.</string>
