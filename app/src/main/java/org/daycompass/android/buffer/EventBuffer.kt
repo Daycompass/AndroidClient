@@ -1,6 +1,7 @@
 package org.daycompass.android.buffer
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -11,8 +12,16 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.TypeConverters
 import androidx.room.Upsert
 import org.daycompass.android.api.Event
+import org.daycompass.android.missions.Mission
+import org.daycompass.android.missions.MissionDao
+import org.daycompass.android.missions.MissionsSyncState
+import org.daycompass.android.missions.Review
+import org.daycompass.android.missions.ReviewGoalsConverter
+import org.daycompass.android.missions.Task
+import org.daycompass.android.missions.TimeEntry
 
 /** An observed event waiting to be accepted by the server. Carries no category, by design. */
 @Entity(tableName = "buffered_event")
@@ -84,9 +93,28 @@ interface BufferDao {
     fun recentEvents(limit: Int): List<BufferedEvent>
 }
 
-@Database(entities = [BufferedEvent::class, CollectorState::class], version = 1)
+/**
+ * The event buffer and, since version 2, the local missions copy. Version 2 only added tables,
+ * so its migration leaves the buffer as it is. Excluded from backups like all app data.
+ */
+@Database(
+    entities = [
+        BufferedEvent::class,
+        CollectorState::class,
+        Mission::class,
+        Task::class,
+        TimeEntry::class,
+        Review::class,
+        MissionsSyncState::class,
+    ],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
+@TypeConverters(ReviewGoalsConverter::class)
 abstract class BufferDatabase : RoomDatabase() {
     abstract fun bufferDao(): BufferDao
+
+    abstract fun missionDao(): MissionDao
 
     companion object {
         @Volatile private var instance: BufferDatabase? = null
