@@ -136,6 +136,12 @@ interface MissionDao {
         zone: ZoneId,
     ) = LogData(plan(monday), trackedEntries(monday.startIn(zone), monday.plusWeeks(1).startIn(zone)), zone)
 
+    // shortcut: sums every entry in Kotlin; move the sums into SQL if years of entries make this slow.
+
+    /** What the Missions screen shows: every live mission and every tracked entry, read as one. */
+    @Transaction
+    fun manage() = ManageData(liveMissions(), trackedEntries(Long.MIN_VALUE, Long.MAX_VALUE))
+
     /** Runs [block] as one transaction, for edits that read before they write. */
     @Transaction
     fun inTransaction(block: () -> Unit) = block()
