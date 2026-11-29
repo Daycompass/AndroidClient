@@ -44,6 +44,11 @@ internal data class DeviceMeResponse(
 )
 
 @Serializable
+internal data class StatsResponse(
+    val days: List<DailyCategoryTotal>,
+)
+
+@Serializable
 internal data class IngestRequest(
     val events: List<EventInput>,
 )

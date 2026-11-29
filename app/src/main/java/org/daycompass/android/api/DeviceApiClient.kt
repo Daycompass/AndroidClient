@@ -15,11 +15,13 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Client for the device routes of one Daycompass server: pairing, identity, event
- * ingest and missions sync. Calls block, so run them off the main thread.
+ * ingest, screen time and missions sync. Calls block, so run them off the main thread.
  *
  * Redirects are never followed, so the bearer token only ever goes to [baseUrl].
- * TLS uses the system trust store; user-installed CAs are not trusted.
+ * TLS uses the system trust store; user-installed CAs are not trusted. One function per device
+ * route, plus the shared request plumbing.
  */
+@Suppress("TooManyFunctions")
 class DeviceApiClient(
     private val baseUrl: HttpUrl,
     httpClient: OkHttpClient = defaultHttpClient(),
@@ -108,6 +110,33 @@ class DeviceApiClient(
                 serverTime = response.serverTime,
             )
         }
+    }
+
+    /**
+     * `GET /api/v1/device/stats`: the account's screen time with `start_ts` in [startTs, endTs)
+     * (at most 366 days), per day of the account's time zone and per category. Read it when a
+     * screen shows it, never on a timer: it spends the same budget as [sendEvents].
+     */
+    fun stats(
+        token: DeviceToken,
+        startTs: Long,
+        endTs: Long,
+    ): ApiResult<List<DailyCategoryTotal>> {
+        val url =
+            endpoint("device/stats")
+                .newBuilder()
+                .addQueryParameter("start_ts", startTs.toString())
+                .addQueryParameter("end_ts", endTs.toString())
+                .addQueryParameter("day_boundary", "account")
+                .build()
+        val request =
+            Request
+                .Builder()
+                .url(url)
+                .header("Authorization", token.authorizationHeaderValue())
+                .get()
+                .build()
+        return execute(request, StatsResponse.serializer(), deviceAuth = true) { it.days }
     }
 
     /**

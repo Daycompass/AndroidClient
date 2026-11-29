@@ -1,5 +1,7 @@
 package org.daycompass.android.api
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import org.daycompass.android.missions.MissionChanges
 
 /** One observed event, as sent to `POST /api/v1/events`. Events carry no category. */
@@ -47,6 +49,16 @@ data class DeviceIdentity(
     val name: String,
     val platform: String,
     val serverTime: Long,
+)
+
+/** One day's screen time in one category, across all of the account's devices. */
+@Serializable
+data class DailyCategoryTotal(
+    /** Unix seconds of the midnight starting the day, in the account's time zone. */
+    @SerialName("day_start_ts") val dayStartTs: Long,
+    /** `null` for the time no category rule matched. */
+    val category: String? = null,
+    @SerialName("total_duration_secs") val totalDurationSecs: Long,
 )
 
 sealed interface EventOutcome {
