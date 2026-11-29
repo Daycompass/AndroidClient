@@ -16,8 +16,7 @@ class MissionStore(
     val clock: () -> Long,
     private val onChange: () -> Unit,
 ) {
-    fun save(mission: Mission) =
-        write { dao.saveMission(mission.copy(updatedAt = stamp(dao.mission(mission.id)), dirty = true)) }
+    fun save(mission: Mission) = write { saveMission(mission) }
 
     fun save(task: Task) = write { saveTask(task) }
 
@@ -25,6 +24,18 @@ class MissionStore(
 
     fun save(review: Review) =
         write { dao.saveReview(review.copy(updatedAt = stamp(dao.review(review.weekStart)), dirty = true)) }
+
+    /** Adds [mission], or puts its fields on the live mission with its id. Whether that one is archived stays. */
+    fun editMission(mission: Mission) =
+        write {
+            val stored = dao.mission(mission.id)
+            if (stored?.deleted != true) saveMission(mission.copy(archived = stored?.archived == true))
+        }
+
+    fun setArchived(
+        missionId: String,
+        archived: Boolean,
+    ) = write { dao.mission(missionId)?.takeUnless { it.deleted }?.let { saveMission(it.copy(archived = archived)) } }
 
     /** Adds time tracked without a timer, `[start, end)`, to a live task. */
     fun addEntry(
@@ -153,6 +164,9 @@ class MissionStore(
     private fun liveTask(id: String) = dao.task(id)?.takeUnless { it.deleted }
 
     private fun stoppedEntry(id: String) = dao.timeEntry(id)?.takeIf { it.endTs != null && !it.deleted }
+
+    private fun saveMission(mission: Mission) =
+        dao.saveMission(mission.copy(updatedAt = stamp(dao.mission(mission.id)), dirty = true))
 
     private fun saveTask(task: Task) = dao.saveTask(task.copy(updatedAt = stamp(dao.task(task.id)), dirty = true))
 

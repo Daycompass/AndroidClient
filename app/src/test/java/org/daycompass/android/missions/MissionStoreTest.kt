@@ -224,4 +224,22 @@ class MissionStoreTest {
 
         assertNull(dao.tasks.getValue(todo.id).notes)
     }
+
+    @Test
+    fun anEditKeepsWhetherTheMissionIsArchivedAndSkipsADeletedOne() {
+        val alpha = Mission(id = newRecordId(), title = "Alpha", colour = 0, weeklyGoalSecs = 0, updatedAt = 0)
+        store.editMission(alpha)
+        store.setArchived(alpha.id, true)
+        store.editMission(alpha.copy(title = "Beta"))
+
+        val stored = dao.missions.getValue(alpha.id)
+        assertEquals("Beta", stored.title)
+        assertTrue(stored.archived && stored.dirty)
+
+        dao.saveMission(stored.copy(deleted = true, dirty = false))
+        store.editMission(alpha.copy(title = "Gamma"))
+        store.setArchived(alpha.id, false)
+
+        assertEquals(stored.copy(deleted = true, dirty = false), dao.missions.getValue(alpha.id))
+    }
 }
