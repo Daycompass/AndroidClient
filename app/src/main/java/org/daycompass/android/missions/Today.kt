@@ -43,7 +43,7 @@ data class Day(
             zone: ZoneId,
         ): Day {
             val date = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-            val monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val monday = mondayOf(date)
 
             // A day is 23 to 25 hours long around a clock change, so each bound is its own midnight.
             fun startOf(day: LocalDate) = day.atStartOfDay(zone).toEpochSecond()
@@ -51,6 +51,12 @@ data class Day(
         }
     }
 }
+
+/** The Monday of [date]'s ISO week. */
+fun mondayOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+/** Non-archived missions, by title: a filter and a new task offer these. */
+internal fun List<Mission>.active() = filterNot { it.archived }.sortedBy { it.title.lowercase() }
 
 /** Everything Today and Focus need, read in one go. */
 data class TodayData(
@@ -77,10 +83,10 @@ data class TaskCard(
     val task: Task,
     /** `null`: no mission, or its mission is gone ("Other"). */
     val mission: Mission?,
-    /** All time tracked on it, up to now. */
-    val trackedSecs: Long,
+    /** All time tracked on it, up to now. Plan does not count it. */
+    val trackedSecs: Long = 0,
     /** Its running timer. */
-    val running: TimeEntry?,
+    val running: TimeEntry? = null,
     val up: Move? = null,
     val down: Move? = null,
 )
@@ -121,7 +127,7 @@ fun TodayData.view(
     now: Long,
     filter: String? = null,
 ): TodayView {
-    val active = missions.filterNot { it.archived }.sortedBy { it.title.lowercase() }
+    val active = missions.active()
     val shownFilter = filter?.takeIf { id -> active.any { it.id == id } }
     val byId = missions.associateBy { it.id }
     val running = dayEntries.filter { it.endTs == null }.associateBy { it.taskId }
@@ -163,7 +169,7 @@ fun TodayData.view(
 }
 
 /** Gives each card the moves one place up and one place down, within its own list. */
-private fun withMoves(cards: List<TaskCard>): List<TaskCard> {
+internal fun withMoves(cards: List<TaskCard>): List<TaskCard> {
     val ids = cards.map { it.task.id }
     return cards.mapIndexed { i, card ->
         card.copy(

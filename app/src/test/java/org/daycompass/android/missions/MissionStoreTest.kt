@@ -147,6 +147,20 @@ class MissionStoreTest {
     }
 
     @Test
+    fun theBacklogTakesNewAndMovedTasksAtItsEnd() {
+        val planned = task("2026-11-30", "a0")
+        val waiting = task(null, "a0")
+
+        store.addTask(null, "Beta", missionId = null)
+        store.moveToEndOf(planned.id, null)
+
+        val backlog = dao.tasksOfDay(null)
+        assertEquals("Beta", backlog[1].title)
+        assertEquals(listOf(waiting.id, backlog[1].id, planned.id), backlog.map { it.id })
+        assertNull(dao.tasks.getValue(planned.id).day)
+    }
+
+    @Test
     fun carryOverMovesOnlyOpenTasksOfEarlierDaysInTheirOrder() {
         val today = task("2026-11-30", "a0")
         val older = task("2026-11-27", "a9")

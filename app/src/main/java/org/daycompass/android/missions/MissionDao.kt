@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import java.time.LocalDate
 
 /**
  * The local missions copy. Tombstones (`deleted`) stay as rows, so their `updated_at` keeps
@@ -67,9 +68,19 @@ interface MissionDao {
     @Query("SELECT * FROM mission WHERE deleted = 0")
     fun liveMissions(): List<Mission>
 
-    /** In their order: by position, bytewise, ties (two devices offline) by id. */
-    @Query("SELECT * FROM task WHERE day = :day AND deleted = 0 ORDER BY position, id")
-    fun tasksOfDay(day: String): List<Task>
+    /** In their order: by position, bytewise, ties (two devices offline) by id. [day] `null` is the backlog. */
+    @Query("SELECT * FROM task WHERE day IS :day AND deleted = 0 ORDER BY position, id")
+    fun tasksOfDay(day: String?): List<Task>
+
+    /** The backlog's tasks and those planned for a day in `[from, until)`, in their order. */
+    @Query(
+        "SELECT * FROM task WHERE deleted = 0 AND (day IS NULL OR (day >= :from AND day < :until)) " +
+            "ORDER BY position, id",
+    )
+    fun planned(
+        from: String,
+        until: String,
+    ): List<Task>
 
     /** Open tasks still planned for a day before [day], oldest day first, each day in its order. */
     @Query("SELECT * FROM task WHERE day < :day AND doneAt IS NULL AND deleted = 0 ORDER BY day, position, id")
@@ -111,6 +122,11 @@ interface MissionDao {
             weekEntries = trackedEntries(day.weekStart, day.weekEnd),
             leftOver = openTasksBefore(day.key).size,
         )
+
+    /** What Plan shows: the backlog and the week from [monday], read as one. */
+    @Transaction
+    fun plan(monday: LocalDate) =
+        PlanData(monday, liveMissions(), planned(monday.toString(), monday.plusWeeks(1).toString()))
 
     /** Runs [block] as one transaction, for edits that read before they write. */
     @Transaction
