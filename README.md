@@ -6,9 +6,8 @@ self-hosted, open-source screen time backend for students.
 **Status: first complete flow, not yet tested on a real device.** Pairing,
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
-Missions are in progress: the local copy, its sync, the bottom bar and the
-Today, Focus, Plan, Log and Missions screens exist; the weekly review does
-not yet.
+Missions are in place: the local copy, its sync, the bottom bar and the
+Today, Focus, Plan, Log, Missions and weekly review screens.
 
 ## What it does
 
@@ -34,7 +33,7 @@ not yet.
    entries still waiting to be sent (package name, collected time, duration).
    This reads only the device's own buffer — the app never reads events back
    from the server.
-6. **Missions** (in progress): after pairing, a bottom bar switches between
+6. **Missions**: after pairing, a bottom bar switches between
    Today, Plan, Log, Missions and Device. Device holds the connected screen.
    The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
@@ -71,6 +70,16 @@ not yet.
     matters to you and a start and end date wait under "More details". Edit
     a mission or archive it (and back); archiving keeps its history. Above
     three active missions the screen suggests archiving some.
+11. **Weekly review**, from the Missions tab, as on the dashboard: pick a
+    week (buttons for the week before and after, or an earlier review), and
+    see its mission hours, their share of all tracked time, the mission
+    hours per day, each mission against its weekly goal, and the tasks done.
+    Answer what went well, what went badly and why, and what changes next
+    week, and set next week's goals. The first save of a week's review keeps
+    the goals it had, so changing them later does not change how that week
+    reads. **Share as Markdown** hands the week to the Android share sheet,
+    and only after asking: the app you pick gets the week's hours, the
+    titles of its missions and tasks, and your answers.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
@@ -100,8 +109,9 @@ a marker (a tombstone) that keeps only ids, numbers and times, never text.
   dashboard.
 - Today has no screen time row under the timeline and no distraction per
   entry: a device cannot read screen time statistics from the server. It
-  also shows no review-day reminder until the weekly review is in the app.
-  Log, for the same reason, shows no focus time per entry.
+  also shows no review-day reminder: the review day is an account setting
+  a device cannot read. Log, for the same reason, shows no focus time per
+  entry, and the weekly review no distraction time.
 - Missions has no North Star: it is an account setting a device can neither
   read nor change. Set it on the dashboard.
 
