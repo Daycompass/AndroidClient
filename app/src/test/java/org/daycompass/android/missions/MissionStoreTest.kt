@@ -89,4 +89,83 @@ class MissionStoreTest {
         assertTrue(tombstone.deleted && tombstone.dirty)
         assertEquals(now + 1, tombstone.updatedAt)
     }
+
+    private fun task(
+        day: String?,
+        position: String,
+        doneAt: Long? = null,
+    ) = Task(id = TestValues.hex(), title = "Alpha", day = day, position = position, doneAt = doneAt, updatedAt = 0)
+        .also(dao::saveTask)
+
+    @Test
+    fun aNewTaskGoesAfterTheDaysOtherTasks() {
+        val first = task("2026-11-30", "a0")
+
+        store.addTask("2026-11-30", "Beta", missionId = null)
+
+        val added = dao.tasksOfDay("2026-11-30").last()
+        assertEquals("Beta", added.title)
+        assertTrue(added.position > first.position)
+        assertTrue(added.dirty)
+    }
+
+    @Test
+    fun doneStopsTheTasksTimerAndOpenAgainKeepsIt() {
+        val todo = task("2026-11-30", "a0")
+        store.startTimer(todo.id)
+
+        store.setDone(todo.id, done = true)
+
+        assertEquals(now, dao.tasks.getValue(todo.id).doneAt)
+        assertTrue(dao.runningTimeEntries().isEmpty())
+
+        store.setDone(todo.id, done = false)
+
+        assertNull(dao.tasks.getValue(todo.id).doneAt)
+        assertTrue(dao.runningTimeEntries().isEmpty())
+    }
+
+    @Test
+    fun aMoveLandsBetweenItsNeighbours() {
+        val a = task("2026-11-30", "a0")
+        val b = task("2026-11-30", "a1")
+        val c = task("2026-11-30", "a2")
+
+        store.moveTask(c.id, Move(after = a.id, before = b.id))
+
+        assertEquals(listOf(a.id, c.id, b.id), dao.tasksOfDay("2026-11-30").map { it.id })
+    }
+
+    @Test
+    fun tomorrowPutsTheTaskAtTheEndOfThatDay() {
+        val todo = task("2026-11-30", "a0")
+        val planned = task("2026-12-01", "a5")
+
+        store.moveToEndOf(todo.id, "2026-12-01")
+
+        assertEquals(listOf(planned.id, todo.id), dao.tasksOfDay("2026-12-01").map { it.id })
+    }
+
+    @Test
+    fun carryOverMovesOnlyOpenTasksOfEarlierDaysInTheirOrder() {
+        val today = task("2026-11-30", "a0")
+        val older = task("2026-11-27", "a9")
+        val yesterday = task("2026-11-29", "a0")
+        task("2026-11-29", "a1", doneAt = now)
+        task(day = null, position = "a0")
+
+        store.carryOver("2026-11-30")
+
+        assertEquals(listOf(today.id, older.id, yesterday.id), dao.tasksOfDay("2026-11-30").map { it.id })
+        assertTrue(dao.openTasksBefore("2026-11-30").isEmpty())
+    }
+
+    @Test
+    fun clearedNotesAreGone() {
+        val todo = task("2026-11-30", "a0")
+        store.setNotes(todo.id, "Chapter 3")
+        store.setNotes(todo.id, null)
+
+        assertNull(dao.tasks.getValue(todo.id).notes)
+    }
 }
