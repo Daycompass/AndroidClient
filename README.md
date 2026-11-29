@@ -7,7 +7,7 @@ self-hosted, open-source screen time backend for students.
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
 Missions are in progress: the local copy, its sync, the bottom bar and the
-Today and Focus screens exist; Plan, Log and the Missions tab do not yet.
+Today, Focus and Plan screens exist; Log and the Missions tab do not yet.
 
 ## What it does
 
@@ -35,7 +35,7 @@ Today and Focus screens exist; Plan, Log and the Missions tab do not yet.
    from the server.
 6. **Missions** (in progress): after pairing, a bottom bar switches between
    Today, Plan, Log, Missions and Device. Device holds the connected screen;
-   Plan, Log and Missions are placeholders for now. The app keeps a copy of your
+   Log and Missions are placeholders for now. The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
@@ -51,6 +51,12 @@ Today and Focus screens exist; Plan, Log and the Missions tab do not yet.
    now (the one whose timer runs, else the first open one), with its notes;
    once it is done the next one follows. All of it works offline and syncs
    like every other edit.
+8. **Plan**, as on the dashboard: the backlog (tasks planned for no day) and
+   one week from Monday to Sunday, with buttons for the week before and
+   after. Add a task to any day or to the backlog, move it up and down its
+   day, or to the end of another day of the week or of the backlog. Filter
+   by mission and hide done tasks. There is no drag and drop: buttons and a
+   menu do the moving.
 
 The connected screen always says in words when the device last synced, how
 many entries are waiting, and whether the device clock is off.
