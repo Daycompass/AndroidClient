@@ -6,8 +6,8 @@ self-hosted, open-source screen time backend for students.
 **Status: first complete flow, not yet tested on a real device.** Pairing,
 usage collection and sync are built and covered by unit tests, but nothing
 has run on a phone or against a real server yet. There is no release build.
-Missions are in progress: the local copy and its sync exist, the screens
-do not yet.
+Missions are in progress: the local copy, its sync and the bottom bar exist,
+the Missions screens do not yet.
 
 ## What it does
 
@@ -29,11 +29,13 @@ do not yet.
    backoff after a failure. There is no Wi-Fi detection, so the home network,
    a VPN such as Tailscale and public servers all work. Offline entries stay
    on the device until the server has confirmed them.
-5. **Check the local buffer** from the connected screen: a list of the
+5. **Check the local buffer** from the connected screen (the Device tab): a list of the
    entries still waiting to be sent (package name, collected time, duration).
    This reads only the device's own buffer — the app never reads events back
    from the server.
-6. **Missions** (in progress, no screens yet): the app keeps a copy of your
+6. **Missions** (in progress): after pairing, a bottom bar switches between
+   Today, Plan, Log, Missions and Device. Device holds the connected screen;
+   the other four tabs are placeholders for now. The app keeps a copy of your
    account's missions, tasks, tracked time and weekly reviews on the device,
    so they can be edited offline, and syncs it both ways with your server —
    when the app is opened, hourly in the background, and a few seconds after
