@@ -73,6 +73,19 @@ class FakeMissionDao : MissionDao {
             task?.let { TrackedEntry(e.id, e.taskId, e.startTs, e.endTs, it.title, it.missionId) }
         }.sortedBy { it.startTs }
 
+    override fun doneBetween(
+        start: Long,
+        end: Long,
+    ) = tasks.values
+        .filter { !it.deleted && it.doneAt != null && it.doneAt >= start && it.doneAt < end }
+        .sortedWith(compareBy({ it.doneAt }, { it.id }))
+
+    override fun reviewedWeeks() =
+        reviews.values
+            .filterNot { it.deleted }
+            .map { it.weekStart }
+            .sortedDescending()
+
     override fun cursor() = syncCursor
 
     override fun saveSyncState(state: MissionsSyncState) {

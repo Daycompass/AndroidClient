@@ -106,6 +106,17 @@ interface MissionDao {
         end: Long,
     ): List<TrackedEntry>
 
+    /** Live tasks done within `[start, end)`, in the order they were done. */
+    @Query("SELECT * FROM task WHERE deleted = 0 AND doneAt >= :start AND doneAt < :end ORDER BY doneAt, id")
+    fun doneBetween(
+        start: Long,
+        end: Long,
+    ): List<Task>
+
+    /** Mondays of the weeks with a live review, newest first. */
+    @Query("SELECT weekStart FROM review WHERE deleted = 0 ORDER BY weekStart DESC")
+    fun reviewedWeeks(): List<String>
+
     @Query("SELECT cursor FROM missions_sync WHERE id = ${MissionsSyncState.SINGLE_ROW}")
     fun cursor(): Long?
 
@@ -141,6 +152,25 @@ interface MissionDao {
     /** What the Missions screen shows: every live mission and every tracked entry, read as one. */
     @Transaction
     fun manage() = ManageData(liveMissions(), trackedEntries(Long.MIN_VALUE, Long.MAX_VALUE))
+
+    /** What the weekly review shows: the week from [monday], its days those of [zone], read as one. */
+    @Transaction
+    fun weekReview(
+        monday: LocalDate,
+        zone: ZoneId,
+    ): ReviewData {
+        val start = monday.startIn(zone)
+        val end = monday.plusWeeks(1).startIn(zone)
+        return ReviewData(
+            monday = monday,
+            zone = zone,
+            missions = liveMissions(),
+            entries = trackedEntries(start, end),
+            done = doneBetween(start, end),
+            review = review(monday.toString())?.takeUnless { it.deleted },
+            history = reviewedWeeks(),
+        )
+    }
 
     /** Runs [block] as one transaction, for edits that read before they write. */
     @Transaction
