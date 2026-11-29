@@ -46,7 +46,14 @@ class FakeMissionDao : MissionDao {
 
     private val order = compareBy<Task>({ it.day }, { it.position }, { it.id })
 
-    override fun tasksOfDay(day: String) = tasks.values.filter { it.day == day && !it.deleted }.sortedWith(order)
+    override fun tasksOfDay(day: String?) = tasks.values.filter { it.day == day && !it.deleted }.sortedWith(order)
+
+    override fun planned(
+        from: String,
+        until: String,
+    ) = tasks.values
+        .filter { !it.deleted && (it.day == null || (it.day >= from && it.day < until)) }
+        .sortedWith(compareBy({ it.position }, { it.id }))
 
     override fun openTasksBefore(day: String) =
         tasks.values

@@ -3,23 +3,12 @@ package org.daycompass.android.missions
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,27 +22,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.daycompass.android.R
 import org.daycompass.android.pairing.ScreenColumn
 import org.daycompass.android.ui.components.DcButton
 import org.daycompass.android.ui.components.DcButtonVariant
-import org.daycompass.android.ui.components.DcTextField
 import org.daycompass.android.ui.theme.Dc
 import org.daycompass.android.ui.theme.DcRadius
-import org.daycompass.android.ui.theme.DcSize
 import org.daycompass.android.ui.theme.DcSpacing
 import org.daycompass.android.ui.theme.mission
 import java.time.ZoneId
@@ -133,118 +116,6 @@ private fun LeftOver(
             color = Dc.colors.text,
         )
         DcButton(stringResource(R.string.today_carry_over), onClick = onCarryOver, variant = DcButtonVariant.Neutral)
-    }
-}
-
-/** "All", then each active mission. Only narrows the task lists. */
-@Composable
-private fun FilterChips(
-    missions: List<Mission>,
-    selected: String?,
-    onSelect: (String?) -> Unit,
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-    ) {
-        Chip(stringResource(R.string.today_filter_all), colour = null, selected = selected == null) { onSelect(null) }
-        missions.forEach { mission ->
-            Chip(mission.title, Dc.colors.mission(mission.colour), selected = selected == mission.id) {
-                onSelect(mission.id)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Chip(
-    text: String,
-    colour: Color?,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = Dc.colors
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .heightIn(min = DcSize.controlMd)
-                .clip(DcRadius.pill)
-                .background(if (selected) colors.primarySoft else colors.surface)
-                .border(DcSize.controlBorder, if (selected) colors.primaryEdge else colors.neutralEdge, DcRadius.pill)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                .padding(horizontal = DcSpacing.space4),
-    ) {
-        colour?.let { Swatch(it) }
-        Text(text = text, style = Dc.type.label, color = colors.text, maxLines = 1)
-    }
-}
-
-/** One line and Add; the field is ready for the next task right after. */
-@Composable
-private fun QuickEntry(
-    missions: List<Mission>,
-    filter: String?,
-    onAdd: (String, String?) -> Boolean,
-) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var blank by rememberSaveable { mutableStateOf(false) }
-    // Follows the filter, as on the dashboard.
-    var missionId by rememberSaveable(filter) { mutableStateOf(filter) }
-    val submit = {
-        if (onAdd(title, missionId)) {
-            title = ""
-        } else {
-            blank = true
-        }
-    }
-    DcTextField(
-        value = title,
-        onValueChange = {
-            title = it
-            blank = false
-        },
-        label = stringResource(R.string.today_new_task),
-        placeholder = stringResource(R.string.today_new_task_placeholder),
-        error = if (blank) stringResource(R.string.today_new_task_blank) else null,
-        keyboardOptions =
-            KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { submit() }),
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2)) {
-        if (missions.isNotEmpty()) MissionPicker(missions, missionId, onPick = { missionId = it })
-        DcButton(stringResource(R.string.today_add), onClick = submit)
-    }
-}
-
-@Composable
-private fun MissionPicker(
-    missions: List<Mission>,
-    selected: String?,
-    onPick: (String?) -> Unit,
-) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    val other = stringResource(R.string.today_no_mission)
-    val current = missions.firstOrNull { it.id == selected }?.title ?: other
-    Box {
-        DcButton(
-            text = stringResource(R.string.today_mission, current),
-            onClick = { open = true },
-            variant = DcButtonVariant.Neutral,
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            (listOf(null) + missions).forEach { mission ->
-                DropdownMenuItem(
-                    text = { Text(mission?.title ?: other, style = Dc.type.body) },
-                    leadingIcon = { Swatch(Dc.colors.mission(mission?.colour)) },
-                    onClick = {
-                        onPick(mission?.id)
-                        open = false
-                    },
-                )
-            }
-        }
     }
 }
 

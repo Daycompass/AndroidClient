@@ -57,9 +57,9 @@ class MissionStore(
     // two devices picked the same key offline, or 64 characters ran out) does nothing, where the
     // dashboard says "no room". Tell the person if that ever happens in practice.
 
-    /** Adds a task to [day], after all of its tasks. [missionId] `null` is "Other". */
+    /** Adds a task to [day] (`null`: the backlog), after all of its tasks. [missionId] `null` is "Other". */
     fun addTask(
-        day: String,
+        day: String?,
         title: String,
         missionId: String?,
     ) = write {
@@ -100,10 +100,10 @@ class MissionStore(
         saveTask(task.copy(position = position))
     }
 
-    /** Plans a task for [day], after all of that day's other tasks. */
+    /** Plans a task for [day] (`null`: the backlog), after all of that day's other tasks. */
     fun moveToEndOf(
         taskId: String,
-        day: String,
+        day: String?,
     ) = write {
         val task = liveTask(taskId) ?: return@write
         val last = dao.tasksOfDay(day).lastOrNull { it.id != taskId }

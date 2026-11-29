@@ -20,7 +20,7 @@ import org.daycompass.android.usage.sanitizeText
 import java.time.ZoneId
 
 /** Longest task title and notes the server accepts, in code points. */
-private const val MAX_TITLE_LENGTH = 200
+internal const val MAX_TITLE_LENGTH = 200
 private const val MAX_NOTES_LENGTH = 4000
 private const val TICK_MILLIS = 1_000L
 
