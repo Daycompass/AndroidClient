@@ -9,12 +9,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import org.daycompass.android.missions.MissionChanges
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Client for the device routes of one Daycompass server: pairing, identity and event
- * ingest. Calls block, so run them off the main thread.
+ * Client for the device routes of one Daycompass server: pairing, identity, event
+ * ingest and missions sync. Calls block, so run them off the main thread.
  *
  * Redirects are never followed, so the bearer token only ever goes to [baseUrl].
  * TLS uses the system trust store; user-installed CAs are not trusted.
@@ -102,12 +103,44 @@ class DeviceApiClient(
                 .post(body.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
         return execute(request, IngestResponse.serializer(), deviceAuth = true) { response ->
-            val results = response.results.sortedBy { it.index }
-            if (results.map { it.index } != events.indices.toList()) return@execute null
             IngestResult(
-                outcomes = results.map { it.toOutcome() ?: return@execute null },
+                outcomes = positional(response.results, events.size) { it.toOutcome() } ?: return@execute null,
                 serverTime = response.serverTime,
             )
+        }
+    }
+
+    /**
+     * `POST /api/v1/missions/sync`: pushes [push] (possibly nothing; at most [MAX_SYNC_RECORDS]
+     * records and [MAX_BATCH_BYTES] of encoded body) and pulls one page of what changed after
+     * [cursor]. Resending is always safe.
+     */
+    fun syncMissions(
+        token: DeviceToken,
+        cursor: Long,
+        push: MissionChanges,
+    ): ApiResult<MissionSyncResult> {
+        require(push.size <= MAX_SYNC_RECORDS) { "a sync pushes at most $MAX_SYNC_RECORDS records" }
+        val sync = MissionsSyncRequest(cursor, push.missions, push.tasks, push.timeEntries, push.reviews)
+        val body = missionsJson.encodeToString(MissionsSyncRequest.serializer(), sync).encodeToByteArray()
+        require(body.size <= MAX_BATCH_BYTES) { "a sync body is at most $MAX_BATCH_BYTES bytes" }
+        val request =
+            Request
+                .Builder()
+                .url(endpoint("missions/sync"))
+                .header("Authorization", token.authorizationHeaderValue())
+                .post(body.toRequestBody(JSON_MEDIA_TYPE))
+                .build()
+        return execute(request, MissionsSyncResponse.serializer(), deviceAuth = true) { response ->
+            val results = response.results
+            val outcomes =
+                listOf(
+                    results.missions to push.missions.size,
+                    results.tasks to push.tasks.size,
+                    results.timeEntries to push.timeEntries.size,
+                    results.reviews to push.reviews.size,
+                ).flatMap { (views, count) -> positional(views, count) { it.toRecordOutcome() } ?: return@execute null }
+            MissionSyncResult(outcomes, response.changes, response.cursor, response.hasMore)
         }
     }
 
@@ -178,6 +211,9 @@ class DeviceApiClient(
 
     companion object {
         const val MAX_BATCH_EVENTS = 500
+        const val MAX_SYNC_RECORDS = 500
+
+        /** The body limit of both ingest and missions sync. */
         const val MAX_BATCH_BYTES = 512 * 1024
 
         private const val PLATFORM = "android"
@@ -192,6 +228,9 @@ class DeviceApiClient(
                 explicitNulls = false
                 ignoreUnknownKeys = true
             }
+
+        /** Missions sync records go out whole: every field, nulls and defaults included. */
+        internal val missionsJson = Json { encodeDefaults = true }
 
         fun defaultHttpClient(): OkHttpClient =
             OkHttpClient
@@ -221,7 +260,27 @@ private fun Event.toInput() =
         domain = domain,
     )
 
-private fun EventResultView.toOutcome(): EventOutcome? =
+/** [results] in push order, or `null` unless there is exactly one per pushed record. */
+private fun <T> positional(
+    results: List<ResultView>,
+    count: Int,
+    outcome: (ResultView) -> T?,
+): List<T>? =
+    results
+        .sortedBy { it.index }
+        .takeIf { sorted -> sorted.map { it.index } == (0 until count).toList() }
+        ?.mapNotNull(outcome)
+        ?.takeIf { it.size == count }
+
+private fun ResultView.toRecordOutcome(): RecordOutcome? =
+    when (status) {
+        "applied" -> RecordOutcome.Applied
+        "stale" -> RecordOutcome.Stale
+        "rejected" -> RecordOutcome.Rejected(reason)
+        else -> null
+    }
+
+private fun ResultView.toOutcome(): EventOutcome? =
     when (status) {
         "accepted" -> EventOutcome.Accepted
         "duplicate" -> EventOutcome.Duplicate

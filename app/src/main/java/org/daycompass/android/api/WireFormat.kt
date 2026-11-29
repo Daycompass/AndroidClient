@@ -2,6 +2,11 @@ package org.daycompass.android.api
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.daycompass.android.missions.Mission
+import org.daycompass.android.missions.MissionChanges
+import org.daycompass.android.missions.Review
+import org.daycompass.android.missions.Task
+import org.daycompass.android.missions.TimeEntry
 
 // Wire shapes from the backend's docs/wire-format.md. Classes holding a pairing code or a
 // token are deliberately not data classes, so their default toString cannot leak them.
@@ -55,15 +60,41 @@ internal data class EventInput(
 
 @Serializable
 internal data class IngestResponse(
-    val results: List<EventResultView>,
+    val results: List<ResultView>,
     @SerialName("server_time") val serverTime: Long,
 )
 
+/** A positional per-record outcome, of ingest and of missions sync alike. */
 @Serializable
-internal data class EventResultView(
+internal data class ResultView(
     val index: Int,
     val status: String,
     val reason: String? = null,
+)
+
+@Serializable
+internal class MissionsSyncRequest(
+    val cursor: Long,
+    val missions: List<Mission>,
+    val tasks: List<Task>,
+    @SerialName("time_entries") val timeEntries: List<TimeEntry>,
+    val reviews: List<Review>,
+)
+
+@Serializable
+internal class MissionsSyncResponse(
+    val results: MissionResultsView,
+    val changes: MissionChanges,
+    val cursor: Long,
+    @SerialName("has_more") val hasMore: Boolean,
+)
+
+@Serializable
+internal class MissionResultsView(
+    val missions: List<ResultView>,
+    val tasks: List<ResultView>,
+    @SerialName("time_entries") val timeEntries: List<ResultView>,
+    val reviews: List<ResultView>,
 )
 
 @Serializable
