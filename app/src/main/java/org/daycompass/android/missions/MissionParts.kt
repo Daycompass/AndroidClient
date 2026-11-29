@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -30,11 +31,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import org.daycompass.android.R
+import org.daycompass.android.ui.components.DcButton
+import org.daycompass.android.ui.components.DcButtonVariant
 import org.daycompass.android.ui.theme.Dc
 import org.daycompass.android.ui.theme.DcRadius
 import org.daycompass.android.ui.theme.DcSize
 import org.daycompass.android.ui.theme.DcSpacing
 import org.daycompass.android.ui.theme.mission
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // Pieces the Missions screens share.
 
@@ -155,6 +160,27 @@ internal fun CardHeading(text: String) {
 internal fun Swatch(colour: Color) {
     Box(Modifier.size(SWATCH).background(colour, DcRadius.pill))
 }
+
+/** Back a week, to this one, on a week. */
+@Composable
+internal fun WeekNav(
+    onShift: (Long) -> Unit,
+    onThisWeek: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DcSpacing.space2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconAction(R.drawable.ic_left, stringResource(R.string.plan_previous_week)) { onShift(-1) }
+        DcButton(stringResource(R.string.plan_this_week), onClick = onThisWeek, variant = DcButtonVariant.Neutral)
+        IconAction(R.drawable.ic_right, stringResource(R.string.plan_next_week)) { onShift(1) }
+    }
+}
+
+// In English like every text of the app.
+internal val DAY_NAME: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
+internal val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+internal val MENU_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMM", Locale.ENGLISH)
 
 private val STRIPE = 4.dp
 private val SWATCH = 12.dp
