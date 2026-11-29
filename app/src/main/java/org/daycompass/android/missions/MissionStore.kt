@@ -22,8 +22,36 @@ class MissionStore(
 
     fun save(entry: TimeEntry) = write { saveEntry(entry) }
 
-    fun save(review: Review) =
-        write { dao.saveReview(review.copy(updatedAt = stamp(dao.review(review.weekStart)), dirty = true)) }
+    /**
+     * Writes the three answers of the review of the week from [weekStart] (`null` clears one).
+     * The first write takes today's goals as the week's; later ones keep them.
+     */
+    fun saveAnswers(
+        weekStart: String,
+        wentWell: String?,
+        wentBadly: String?,
+        changeNext: String?,
+    ) = write {
+        saveReview(reviewToWrite(weekStart).copy(wentWell = wentWell, wentBadly = wentBadly, changeNext = changeNext))
+    }
+
+    /**
+     * Sets the weekly goals of live missions, [goals] by mission id, from the review of
+     * [weekStart]. That review is written first if there is none, so it keeps the goals the
+     * week had, not these.
+     */
+    fun setGoals(
+        weekStart: String,
+        goals: Map<String, Long>,
+    ) = write {
+        val stored = dao.review(weekStart)
+        if (stored == null || stored.deleted) saveReview(reviewToWrite(weekStart))
+        for ((id, secs) in goals) {
+            dao.mission(id)?.takeIf { !it.deleted && it.weeklyGoalSecs != secs }?.let {
+                saveMission(it.copy(weeklyGoalSecs = secs))
+            }
+        }
+    }
 
     /** Adds [mission], or puts its fields on the live mission with its id. Whether that one is archived stays. */
     fun editMission(mission: Mission) =
@@ -172,6 +200,14 @@ class MissionStore(
 
     private fun saveEntry(entry: TimeEntry) =
         dao.saveTimeEntry(entry.copy(updatedAt = stamp(dao.timeEntry(entry.id)), dirty = true))
+
+    private fun saveReview(review: Review) =
+        dao.saveReview(review.copy(updatedAt = stamp(dao.review(review.weekStart)), dirty = true))
+
+    /** The live review of [weekStart], or a new one that takes today's goals. A tombstone's stamp still counts. */
+    private fun reviewToWrite(weekStart: String) =
+        dao.review(weekStart)?.takeUnless { it.deleted }
+            ?: Review(weekStart = weekStart, goals = goalsOf(dao.liveMissions()), updatedAt = 0)
 
     /**
      * Later than the stored version, even within the same second: an edit made while a sync is
